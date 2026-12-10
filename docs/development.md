@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。ゲーム、Tailwind CSS、Prettier、Vitest、CI、配信環境は未実装。Issue作成、コミット、push、PR作成、マージは行っていない。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ゲーム、Prettier、Vitest、CI、配信環境は未実装。Issue作成、コミット、push、PR作成、マージは行っていない。
 
 ## 設計の基本方針
 
@@ -71,7 +71,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 
 ## 今後のIssue候補と推奨順序
 
-以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2のうちTailwind CSSを除く最小構成、3のうちESLint、4のDocker環境を導入した。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
+以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2の最小構成とTailwind CSS、3のうちESLint、4のDocker環境を導入した。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
 
 | 順序 | Issue候補 | 完了の目安・依存関係 |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
 | 13 | Cloudflare Workers Static Assetsで公開できるようにする | ビルド成果物と設定、公開手順を確認する。公開操作はユーザーの明示的な指示に従う |
 
-次の候補は、未導入のTailwind CSS、Prettier・Vitestの導入をそれぞれ独立したIssueにすること。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
+次の候補は、未導入のPrettier・Vitestの導入をそれぞれ独立したIssueにすること。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
 
 ## 変更ごとの完了確認
 
@@ -198,7 +198,7 @@ dist/は将来の静的配信用の成果物で、Gitには含めない。Cloudf
 
 ### HMRとファイル監視
 
-src/App.tsxの見出しを変更して保存し、再読み込みなしで表示が変わることを確認する。初期画面のカウンターを増やしてから見出しを変更すると、カウントが維持されることでもReact Fast Refreshを確認できる。確認後は見出しを戻す。
+src/App.tsxの見出しやTailwindのクラスを変更して保存し、再読み込みなしで表示が変わることを確認する。サンプル表示を切り替えてから変更し、テキストの状態が維持されることでもReact Fast Refreshを確認できる。確認後は変更を戻す。
 
 WSL2での検知漏れを避けるため、ComposeはVITE_USE_POLLING=trueを既定で渡し、Viteが300ミリ秒間隔で監視する。CPU使用率との交換条件がある。Linux側の通常監視で問題がない環境では、次のように無効化できる。
 
@@ -278,3 +278,80 @@ WindowsのDocker Desktop 4.40.0 / Docker Engine 28.0.4、Compose v2.34.0とWSL2 
 - 検証結果：クリーンなnpm ci、npm ls、lint、typecheck、build、Docker再ビルド・再起動が成功した。未確認スクリプトは0件、npmの監査結果は脆弱性0件。新しいコンテナの起動ログにnpm warnがないことと、localhost:5173のHTTP 200を確認した。意図的なany型・未使用変数を標準入力でLintに渡し、想定どおり検出されることも確認した（確認用ファイルは作成していない）。アプリのコードやLint設定自体は変更していない。
 
 参照：[ESLintのサポート状況](https://eslint.org/version-support/)、[ESLint 10移行ガイド](https://eslint.org/docs/latest/use/migrate-to-10.0.0)、[npm install-scripts](https://docs.npmjs.com/cli/commands/npm-install-scripts/)。
+
+## Tailwind CSS v4（Issue #2）
+
+### 構成と動作の仕組み
+
+tailwindcssと@tailwindcss/viteはともに4.3.5を導入した。ビルド用ツールとしてdevDependenciesに追加し、package-lock.jsonで依存関係を固定する。導入時のViteは7.3.8で、プラグインのpeerDependenciesが対応することを確認した。
+
+1. src/main.tsxがsrc/index.cssを読み込む。
+2. index.cssの `@import "tailwindcss";` でTailwindを有効にする。
+3. vite.config.tsのtailwindcss()がソース中のクラスを検出し、対応するCSSを生成する。
+4. 開発中はViteが変更を自動反映し、npm run buildではdist/assets/に静的CSSを出力する。
+
+Reactプラグイン、0.0.0.0、5173固定、ポーリング監視の設定は維持した。Tailwindのためのtailwind.config.js、content設定、PostCSS設定、autoprefixerの直接追加、旧v3の@tailwindディレクティブは不要。DaisyUIなどのUIライブラリは使わない。
+
+### Docker内での導入・依存関係更新
+
+実行済みの導入手順は以下。既存環境を起動するだけなら、通常のbuild / up -dでよい。
+
+```bash
+docker compose stop web
+docker compose run --rm --no-deps web npm install -D tailwindcss@4 @tailwindcss/vite@4
+docker compose build
+docker compose up -d
+docker compose logs -f web
+```
+
+起動時npm ciが完了し、Viteのreadyが出てからブラウザを開く。名前付きボリュームにもロックファイルの変更が反映される。ホストへのnpm導入や、コンテナ内でのグローバルインストールは不要。
+
+### クラスの基本的な使い方
+
+ReactではclassNameにクラス名を書く。小さなクラスを組み合わせて背景、文字色、余白、角丸などを指定する。
+
+```tsx
+<div className="grid gap-4 md:grid-cols-3">
+  <article className="rounded-xl bg-white p-6 text-stone-800">
+    <h2 className="text-lg font-bold">森でのくらし</h2>
+  </article>
+</div>
+<button className="rounded-xl bg-emerald-800 px-5 py-3 text-white hover:bg-emerald-950">
+  サンプル表示を切り替える
+</button>
+```
+
+- bg-white：白い背景、text-stone-800：濃い文字色、p-6：内側の余白。
+- text-lg / font-bold：文字サイズと太字。
+- hover:：ポインターを重ねたときのスタイル。
+- sm: / md:：指定幅以上で適用するスタイル。例のカードは通常1列、md以上では3列になる。
+- クラス名は文字列として完全な形で記述する。`bg-${color}-800`のような動的な連結では検出できないため、分岐する場合も完全なクラス名を列挙する。
+
+### サンプルと確認方法
+
+localhost:5173に表示するのは、クマ人生をイメージした表示確認用サンプル。ボタンは創作テキストを切り替えるだけで、時間進行や抽選は実装していない。絵文字は仮の表示で、MVP用ドット絵の制作は別作業とする。科学的数値や確率は追加していない。
+
+src/App.css、ロゴ用スタイル、未使用のReact / Viteロゴを削除した。index.htmlの言語をjaにし、タイトルをサンプルに合わせた。
+
+ブラウザの画面幅を変えてカードの列数と文字サイズを確認する。ボタンを操作後、App.tsxのbg-stone-50を一時的にbg-amber-50へ変更して保存すると、テキストの表示状態を維持したまま背景色が変わることでHMRを確認できる。確認後は元に戻す。
+
+### 対応範囲と参考資料
+
+実機のスマートフォン、Safari、Firefoxでは未確認。Tailwind v4の基本機能はChrome 111以上、Safari 16.4以上、Firefox 128以上を前提としている。採用する端末・ブラウザの最終範囲はMVP設計時に決める。Cloudflareへのデプロイは今回の対象外だが、生成物は静的ファイルのままである。
+
+- [Tailwind CSS v4のVite導入手順](https://tailwindcss.com/docs/installation/using-vite)
+- [ユーティリティクラス](https://tailwindcss.com/docs/styling-with-utility-classes)
+- [レスポンシブデザイン](https://tailwindcss.com/docs/responsive-design)
+- [クラス名の検出](https://tailwindcss.com/docs/detecting-classes-in-source-files)
+- [対応ブラウザと互換性](https://tailwindcss.com/docs/compatibility)
+
+
+### Issue #2の動作確認結果（2026-12-10）
+
+- Docker内で依存関係を導入し、型検査・ESLint・本番ビルド・Dockerイメージのビルドと起動に成功した。
+- PC幅1280pxでカード3列・見出し48px、スマートフォン幅390pxでカード1列・見出し30pxを確認。どちらも横方向のはみ出しはなかった。
+- ボタンの操作と、ポインターが重なったときの背景色の変更をブラウザで確認した。
+- 未使用だった背景色クラスを一時追加し、再読み込みなしで色が変わり、テキストの表示状態も維持されることを確認した。確認用の色変更は元に戻した。
+- コンテナ再起動後もブラウザで背景・文字色・カード・ボタンが正しく表示され、コンソールエラーがないことを確認した。
+- 名前付きボリュームと起動時npm ciの構成は維持し、未確認インストールスクリプトの追加はなかった。導入時のnpm監査では脆弱性0件だった。
+- 実機・Safari・Firefoxでの確認およびCloudflareへの公開は未実施。ゲーム機能や科学的な確率・数値は追加していない。

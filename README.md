@@ -25,20 +25,20 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 
 科学的事実、研究上の推定、ゲーム上の仮定、創作を明確に区別します。未確認の出典や数値を作らず、詳細が決まっていない確率や数値は未確定事項として管理します。
 
-## 技術スタック（採用予定）
+## 技術スタック（未導入の技術を含む）
 
 | 用途 | 技術 |
 | --- | --- |
 | UI | React、TypeScript |
 | 開発・ビルド | Vite、Node.js、npm |
-| スタイリング | Tailwind CSS |
+| スタイリング | Tailwind CSS 4.3.5、@tailwindcss/vite 4.3.5 |
 | 開発環境の統一 | Docker / Docker Compose |
 | 静的解析・整形 | ESLint / Prettier |
 | テスト | Vitest |
 | CI | GitHub Actions |
 | 配信 | Cloudflare Workers Static Assets |
 
-開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS、Prettier、Vitest、CI、配信設定は今後導入します。
+開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。Prettier、Vitest、CI、配信設定は今後導入します。
 
 ## ドキュメント
 
@@ -60,7 +60,7 @@ docker compose up -d
 docker compose logs -f web
 ```
 
-ログにViteの起動完了が出たら、Windowsのブラウザで [http://localhost:5173](http://localhost:5173) を開きます。表示されるのはVite + Reactの初期画面です。ログ表示はCtrl+Cで終了できます（コンテナは動き続けます）。
+ログにViteの起動完了が出たら、Windowsのブラウザで [http://localhost:5173](http://localhost:5173) を開きます。表示されるのはTailwind CSSによるクマ人生の表示サンプルです。ログ表示はCtrl+Cで終了できます（コンテナは動き続けます）。
 
 ```bash
 docker compose exec web npm run typecheck
@@ -74,3 +74,9 @@ docker compose down
 初回起動・再起動時はnpm ciの完了を待ってからexecを実行してください。ビルド成果物はホスト側のdist/に生成されます。停止・再起動、依存関係の変更、HMR確認、権限とエラー対処、設定の理由は[開発手順](docs/development.md)を参照してください。
 
 Git管理はすでに開始されています。コミット、push、PR作成、マージはユーザーの明示的な指示がある場合にのみ行います。
+
+## Tailwind CSSの利用
+
+src/index.cssのimportと、vite.config.tsの公式Viteプラグインで連携しています。App.tsxなどのclassNameにbg-stone-50、p-6、md:grid-cols-3のようなクラスを組み合わせて指定します。追加のUIライブラリやv3形式の設定ファイルは使用していません。
+
+[基本的な利用方法と確認手順](docs/development.md)、[公式導入手順](https://tailwindcss.com/docs/installation/using-vite)を参照してください。

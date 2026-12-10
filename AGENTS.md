@@ -4,7 +4,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験し、生活や生態を楽しく学べるWebゲームを作る。React・TypeScriptとCodexを活用した開発を学ぶことも目的に含む。
 
-React・TypeScript・ViteとDocker Composeによる開発環境を整備している。ゲーム機能、Tailwind CSS、Prettier、Vitest、CI、配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
+React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4を導入済み。ゲーム機能、Prettier、Vitest、CI、配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 
