@@ -4,7 +4,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験し、生活や生態を楽しく学べるWebゲームを作る。React・TypeScriptとCodexを活用した開発を学ぶことも目的に含む。
 
-現在は開発準備の段階。ゲーム機能、開発環境、Docker、CI、配信環境は未実装。ドキュメント上の予定を実装済みとして説明しない。
+React・TypeScript・ViteとDocker Composeによる開発環境を整備している。ゲーム機能、Tailwind CSS、Prettier、Vitest、CI、配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 
@@ -20,7 +20,7 @@
 - バックエンド、データベース、認証、生成AI APIは使用しない。
 - UI、シミュレーションロジック、イベントデータ、物語、科学的根拠を分離する。
 - 初学者が理解しやすいコードを優先し、過剰な抽象化や設計を避ける。
-- 技術スタックはReact、TypeScript、Vite、Tailwind CSS、Node.js、npm、Docker / Docker Compose、ESLint / Prettier、Vitest、GitHub Actions、Cloudflare Workers Static Assetsを予定する。バージョンや具体的な設定は未確定。
+- 技術スタックはReact、TypeScript、Vite、Tailwind CSS、Node.js、npm、Docker / Docker Compose、ESLint / Prettier、Vitest、GitHub Actions、Cloudflare Workers Static Assetsを予定する。Node.jsは24 LTS（固定版は.node-versionとDockerfileを参照）を使用する。その他の導入状況と設定はpackage.jsonと開発方針を参照する。
 
 ## 科学的根拠と未確定事項
 

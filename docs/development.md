@@ -2,9 +2,9 @@
 
 ## 現在地
 
-初回確認ではプロジェクトディレクトリは空で、`.git` は存在せず、Gitリポジトリは未初期化だった。今回作成するのは[README](../README.md)、[要件定義](requirements.md)、本書、[AGENTS.md](../AGENTS.md)の4ファイルのみ。
+初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-ゲーム機能、開発用スケルトン、Docker、CI、配信設定は未実装。Git初期化やGitHub上のIssue作成も今回の作業には含めない。以下は今後の開発方針とIssue候補であり、実施済みの手順ではない。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。ゲーム、Tailwind CSS、Prettier、Vitest、CI、配信環境は未実装。Issue作成、コミット、push、PR作成、マージは行っていない。
 
 ## 設計の基本方針
 
@@ -71,7 +71,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 
 ## 今後のIssue候補と推奨順序
 
-以下は候補であり、GitHub上にはまだ作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
+以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2のうちTailwind CSSを除く最小構成、3のうちESLint、4のDocker環境を導入した。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
 
 | 順序 | Issue候補 | 完了の目安・依存関係 |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
 | 13 | Cloudflare Workers Static Assetsで公開できるようにする | ビルド成果物と設定、公開手順を確認する。公開操作はユーザーの明示的な指示に従う |
 
-次に着手する候補は1。Gitの開始方法を確認したうえで2の開発用スケルトンへ進む。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
+次の候補は、未導入のTailwind CSS、Prettier・Vitestの導入をそれぞれ独立したIssueにすること。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
 
 ## 変更ごとの完了確認
 
@@ -99,4 +99,182 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 - 差分とGitの状態を確認し、既存変更や無関係なファイルを巻き込んでいないか確認する。Git未初期化ならその旨を記録する。
 - 日本語で変更内容、理由、検証結果、未確定事項、次のIssue候補を報告する。
 
-具体的なコマンドは各ツールを導入したIssueで確認して追記する。現段階では、ドキュメントの内容・リンク・変更範囲の確認を行い、未導入のアプリやテストを実行済みとしない。
+導入済みのコマンドと手順は以下を参照する。未導入のVitestなどを実行済みとしない。
+
+## Docker開発環境の構築と操作
+
+### 前提
+
+Windows 11、WSL2のUbuntu、VS Code（WSL拡張）、Docker DesktopのLinuxコンテナを想定する。Docker Desktopを起動し、Settings → GeneralのWSL 2エンジンと、Resources → WSL IntegrationのUbuntuを有効にする。
+
+以下はすべてWSLのUbuntuで、プロジェクトのルートから実行する。ホストへのNode.js・npmのインストールは不要。VS CodeもWSL側のフォルダーを開く。現在の配置は /home/shigeyuki/runteq/bearlife_64000 で、/mnt/c配下よりLinux側の配置を推奨する。
+
+```bash
+cd ~/runteq/bearlife_64000
+docker version
+docker compose version
+docker compose config
+docker compose build
+docker compose up -d
+docker compose logs -f web
+```
+
+Viteの「ready」が表示されたら、Windowsのブラウザで [http://localhost:5173](http://localhost:5173) を開く。Ctrl+Cはログの追跡だけを終了する。初回のイメージ取得・npm ciにはネットワーク接続が必要。
+
+### 起動から画面表示まで
+
+1. buildがDockerfileを読み、公式Node.js 24.24.0のDebian bookworm-slimイメージを用意する。
+2. package.jsonとpackage-lock.jsonを先にコピーしてnpm ciを実行する。ソースだけの変更では、この依存関係のビルドキャッシュを再利用できる。
+3. upがwebコンテナを作り、ソースを/appへバインドマウントする。/app/node_modulesには別の名前付きボリュームを重ねるため、ホストの依存関係とは混ざらない。
+4. nodeユーザーで起動時のnpm ciを実行し、ロックファイルどおりにボリューム内の依存関係をそろえる。成功後にViteを起動する。
+5. Viteはコンテナ内の0.0.0.0:5173で待ち受け、Composeがホストの127.0.0.1:5173に接続する。ローカル開発用であり、本番配信は行わない。
+
+起動のたびにnpm ciを実行するため、古い名前付きボリュームが残っていてもロックファイルの変更が反映される。単純さと整合性を優先した構成で、起動時間とパッケージ取得の通信が発生する。up -dの終了はViteの起動完了を意味しない。execはログのreadyを確認してから実行する。
+
+### 停止・再起動・ログ
+
+```bash
+docker compose ps
+docker compose logs --tail=100 web
+docker compose logs -f web
+docker compose stop
+docker compose start
+docker compose restart web
+docker compose down
+```
+
+stopは停止、startは停止したコンテナの起動、restartは再起動、downはこのComposeのコンテナとネットワークの削除。いずれも通常は名前付きボリュームを保持する。再起動でもnpm ciが完了するまで待つ。依存関係更新のためにdown -vでボリュームを削除する必要はない。
+
+### コンテナ内でコマンドを実行する
+
+```bash
+docker compose exec web sh
+docker compose exec web node --version
+docker compose exec web npm --version
+docker compose exec web id
+docker compose exec web npm run typecheck
+docker compose exec web npm run lint
+docker compose exec web npm run build
+```
+
+execは起動済みコンテナを使う。スクリプトなど対話端末がない場合はexec -Tを使う。コンテナが停止中なら次の形式で一時コンテナを使える。
+
+```bash
+docker compose run --rm --no-deps web npm ci
+docker compose run --rm --no-deps web npm run build
+```
+
+同じnode_modulesボリュームを共有するため、複数のnpm install / npm ciを同時実行しない。
+
+### npmパッケージの追加・更新
+
+依存関係を変更するときは開発サーバーを止め、一時コンテナで操作する。次の「パッケージ名」は実際の対象名に置き換える。
+
+```bash
+docker compose stop web
+docker compose run --rm --no-deps web npm install パッケージ名
+docker compose run --rm --no-deps web npm install -D パッケージ名
+docker compose build
+docker compose up -d
+```
+
+必要なinstallだけを選ぶ。通常の実行依存はinstall、開発用ツールはinstall -D。package.jsonとpackage-lock.jsonはバインドマウントを通じてホストにも更新される。両方をレビュー・Git管理する。
+
+```bash
+docker compose stop web
+docker compose run --rm --no-deps web npm outdated
+docker compose run --rm --no-deps web npm update
+docker compose build
+docker compose up -d
+```
+
+npm updateはpackage.jsonの範囲内で更新する。メジャー更新は対象と互換性を確認してnpm install パッケージ名@バージョンで明示する。更新後は型検査、lint、buildを実行する。ロックファイルを意図せず書き換えずに復元する場合はnpm ciを使う。npm ciはpackage.jsonとロックファイルが不一致だと失敗する。
+
+### ビルドとTypeScript
+
+npm run buildは「tsc -b」で型検査してから「vite build」を行い、ホストのdist/に静的ファイルを生成する。tsconfig.app.jsonとtsconfig.node.jsonは公式テンプレートのstrict: trueを維持する。Viteの開発サーバーだけでは型検査は保証されないため、typecheckまたはbuildを実行する。
+
+dist/は将来の静的配信用の成果物で、Gitには含めない。Cloudflareの設定・公開は今回実装しない。
+
+### HMRとファイル監視
+
+src/App.tsxの見出しを変更して保存し、再読み込みなしで表示が変わることを確認する。初期画面のカウンターを増やしてから見出しを変更すると、カウントが維持されることでもReact Fast Refreshを確認できる。確認後は見出しを戻す。
+
+WSL2での検知漏れを避けるため、ComposeはVITE_USE_POLLING=trueを既定で渡し、Viteが300ミリ秒間隔で監視する。CPU使用率との交換条件がある。Linux側の通常監視で問題がない環境では、次のように無効化できる。
+
+```bash
+VITE_USE_POLLING=false docker compose up -d --force-recreate
+```
+
+ポートはstrictPort: trueで固定する。5173が使用中なら別ポートへ自動移動せず、エラーとして分かるようにする。
+
+### バージョン・権限と各ファイル
+
+| ファイル | 役割と理由 |
+| --- | --- |
+| Dockerfile | 公式node:24.24.0-bookworm-slimを使用。Alpineのmuslとの差異を避けつつサイズを抑える。最初に/appの所有者を設定し、その後はUSER nodeでインストールと実行を行う |
+| compose.yml | web、ポート転送、ソースのバインドマウント、node_modules名前付きボリューム、起動時npm ciを定義。init: trueで子プロセスの終了処理を補助する |
+| .node-version | 任意でホストにもNodeを導入する場合の版を指定。Dockerfileと同時に更新する |
+| package.json / package-lock.json | コマンドと依存関係、Node 24系の条件を定義し、解決済みの依存関係を固定する |
+| vite.config.ts | Reactプラグイン、コンテナ内の接続受付、固定ポート、切替可能なポーリング監視 |
+| tsconfig.json / tsconfig.app.json / tsconfig.node.json | アプリと設定ファイルの型検査を分け、strictモードを維持する |
+| eslint.config.js | 公式テンプレートのflat configを維持し、ESLint 10と対応プラグインで検証する |
+| index.html / src/ / public/ | 公式テンプレートの初期画面とエントリーポイント、CSS・ロゴ。ゲーム機能は含まない |
+| .gitignore / .dockerignore | node_modules、dist、ログ、.env類をGitやビルド送信から除外。package-lock.jsonは除外しない |
+
+イメージのnodeユーザーはUID/GID 1000。今回確認したWSLユーザーも1000で、生成ファイルをホストから編集できる。異なるUID/GIDの環境ではそのまま書き込めないことがあるため、idと所有者を確認し、nodeユーザーと作業ディレクトリ・ボリュームの所有者を合わせる設計変更が必要。chmod 777や常時root実行で回避しない。
+
+Nodeを更新するときはDockerfile、.node-version、package.jsonのenginesを整合させ、buildとup -dで作り直して検証する。タグの固定は更新管理を容易にするが、イメージの完全な不変性を保証するdigest固定は今回は導入していない。
+
+### よくあるエラー
+
+| 症状 | 確認と対処 |
+| --- | --- |
+| dockerが見つからない / daemonへ接続できない | Docker Desktop起動、Linuxコンテナ、WSL 2エンジン、UbuntuのWSL Integrationを確認し、docker versionでClientとServerが出ることを確認 |
+| localhost:5173に接続できない | docker compose psとlogsで起動状態を確認。npm ci完了前は待つ。ポート競合や起動エラーを解消する |
+| tscやeslintが見つからない | 起動時npm ci中のexecを避け、readyを待つ。失敗時はログを確認する |
+| npm ciが失敗する | 通信とロックファイルの一致を確認。意図した依存関係変更ならnpm installでロックを更新し、再ビルド・再起動 |
+| 保存しても画面が変わらない | WSL側の対象フォルダーを編集しているか、バインドマウントとVITE_USE_POLLINGを確認。/mnt/cではなくLinux側に配置 |
+| EACCES / permission denied | ホストのidとコンテナのid、生成ファイルの所有者を確認。1000以外のUID/GIDやrootで作成したファイルの有無を確認する |
+| ESLintのサポート終了警告 | テンプレート由来の9系指定が原因だった。ESLint 10と対応する@eslint/js・プラグインへ更新済み。再発時はnpm ls eslintと公式のサポート状況・peerDependenciesを確認し、互換性を無視して更新しない |
+| npmのinstall-scripts警告 | esbuildのpostinstallが未承認だった。処理内容を確認し、package.jsonのallowScriptsでesbuild@0.28.2だけを承認済み。依存更新で別バージョンになった場合は再確認する。全パッケージを無条件許可しない |
+
+### 参照した公式ドキュメント
+
+- [Viteの開始手順とreact-tsテンプレート](https://vite.dev/guide/)
+- [Viteの接続・監視設定](https://vite.dev/config/server-options)
+- [Node公式Dockerイメージの推奨事項](https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md)
+- [Docker DesktopとWSL2](https://docs.docker.com/desktop/features/wsl/)
+- [Composeの名前付きボリューム](https://docs.docker.com/reference/compose-file/volumes/)
+- [Node.js 24.24.0 LTS](https://nodejs.org/en/blog/release/v24.24.0/)
+
+### 初回環境構築時の動作確認結果（2026-12-10）
+
+WindowsのDocker Desktop 4.40.0 / Docker Engine 28.0.4、Compose v2.34.0とWSL2 Ubuntuで確認した。コンテナ内はNode.js 24.24.0 / npm 11.21.3。解決されたViteは7.3.8、TypeScriptは5.9.3。
+
+- docker compose config、build、up -d：成功。
+- 初回起動のnpm ci完了後、npm run typecheck、lint、build：成功。dist/に静的ファイルを生成した。
+- コンテナはnode（UID/GID 1000）、dist/の所有者も1000であることを確認した。
+- localhost:5173のHTTP応答とブラウザの初期画面・カウンター操作：成功。
+- App.tsxの見出しを一時変更し、ブラウザを再読み込みせずに表示更新とカウンターの状態維持を確認した。確認用の変更は復元済み。
+- stop → start、down → up -d：ともに再起動後のHTTP応答に成功。名前付きボリュームを保持した再作成後もビルドとブラウザ表示が成功した。
+- ブラウザ再読み込み後のコンソールエラー：なし。
+- git diff --check、文書内の相対リンク、生成物・環境変数ファイルのGit除外、package-lock.jsonが除外されないこと：確認済み。
+- 起動直後のexecはnpm ciと重なりtsc等が見つからなかった。Viteのreadyを待って再実行すると成功したため、手順にも待機を明記した。
+- 当初のnpm ciの監査結果は脆弱性0件だったが、ESLint 9のサポート終了、esbuildのinstall-scriptsに関する警告が出た。以下の追加修正で両方を解消した。
+
+初回時点では依存関係の更新は未検証だったが、下記のESLint更新で確認した。任意のパッケージ追加とUID/GIDが1000以外の環境は未検証。前述の追加・更新手順を実行した場合は、readyを待ってtypecheck・lint・buildを実行し、必要に応じてHMRも確認する。Cloudflareでの配信確認は対象外。ゲーム仕様や科学的数値は決めていない。
+
+
+### ESLint・npm警告の原因と修正（2026-12-10）
+
+修正はfix/update-eslintブランチで行い、前回からの未コミット変更は保持した。
+
+- 原因：公式テンプレートのeslintと@eslint/jsが9系指定で、通常のnpm installでは10系に移行しなかった。ESLint 9は2026-08-06にEOLとなり、ESLintチームからの修正提供が終了している。警告はアプリの即時故障を意味しないが、新規開発の基盤として使い続けるべき状態ではなかった。
+- 対応：eslintを10.16.0、@eslint/jsを10.0.1、eslint-plugin-react-refreshを0.5.8へ更新。typescript-eslintの最低版を8.75.0、eslint-plugin-react-hooksを7.1.1へ揃えた。Node.js 24・TypeScript 5.9と、各パッケージのpeerDependenciesの対応を確認した。--forceや--legacy-peer-depsは使用していない。
+- 別の警告：npm 11.21.3がesbuildのpostinstallを未承認として通知していた。バイナリの準備・検証を行うinstall.jsを確認し、npm install-scripts approve esbuildでesbuild@0.28.2のみをバージョン指定で承認した。承認はpackage.jsonのallowScriptsに記録される。
+- 再確認手順：開発サーバーをstopし、docker compose run --rm --no-deps web npm ciで再インストールする。npm install-scripts lsで未確認スクリプトがないことを確認し、lint・typecheck・buildを実行する。最後にdocker compose buildとup -dで再作成し、logsで警告が消えたことを確認する。
+- esbuildが更新された場合は、停止中の一時コンテナでnpm install-scripts lsを実行して新しい処理内容を確認し、承認が妥当な対象だけをapproveする。package.jsonとpackage-lock.jsonの差分を確認してから再検証する。
+- 検証結果：クリーンなnpm ci、npm ls、lint、typecheck、build、Docker再ビルド・再起動が成功した。未確認スクリプトは0件、npmの監査結果は脆弱性0件。新しいコンテナの起動ログにnpm warnがないことと、localhost:5173のHTTP 200を確認した。意図的なany型・未使用変数を標準入力でLintに渡し、想定どおり検出されることも確認した（確認用ファイルは作成していない）。アプリのコードやLint設定自体は変更していない。
+
+参照：[ESLintのサポート状況](https://eslint.org/version-support/)、[ESLint 10移行ガイド](https://eslint.org/docs/latest/use/migrate-to-10.0.0)、[npm install-scripts](https://docs.npmjs.com/cli/commands/npm-install-scripts/)。

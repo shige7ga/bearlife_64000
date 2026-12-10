@@ -2,7 +2,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験する、ログイン不要の人生観察型Webゲームです。科学的知見、ランダム性、創作ストーリーを組み合わせ、楽しみながらクマの生活や生態を学べることを目指します。
 
-現在は開発準備・ドキュメント整備の段階です。以下は開発予定の内容であり、ゲームや開発環境はまだ実装していません。
+React・TypeScript・Viteの公式テンプレートをベースに、Docker Composeで動かす開発環境を用意しました。ゲーム機能は未実装です。以下のMVP概要は開発予定を示します。
 
 ## 目的
 
@@ -38,7 +38,7 @@
 | CI | GitHub Actions |
 | 配信 | Cloudflare Workers Static Assets |
 
-開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。バージョン、設定、ディレクトリ構成の詳細は今後決定します。
+開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS、Prettier、Vitest、CI、配信設定は今後導入します。
 
 ## ドキュメント
 
@@ -48,8 +48,29 @@
 | [docs/requirements.md](docs/requirements.md) | 確定仕様、目標、未確定事項、MVPの対象範囲 |
 | [docs/development.md](docs/development.md) | 開発方針、Git運用、段階的な開発手順、Issue候補 |
 
-## 現在の状態と開発開始
+## 開発開始（WSL2のUbuntu）
 
-初回確認時点ではディレクトリのみが存在し、既存ファイルと `.git` はありませんでした。今回の作業は上記4ファイルの整備のみです。Gitの初期化、依存関係の導入、ゲーム機能、Docker、CI、配信設定の実装は行っていません。
+Docker Desktopを起動し、WSL 2エンジンとUbuntuのWSL Integrationを有効にしてください。ソースはWSLのLinuxファイルシステムに配置し、以下をUbuntuのターミナルで実行します。ホストへのNode.js・npmの導入は不要です。
 
-実行できるアプリやnpmスクリプトはまだないため、起動コマンドは未掲載です。開発環境を導入するIssueで実際の手順を確認し、このREADMEに追記します。
+```bash
+cd ~/runteq/bearlife_64000
+docker compose config
+docker compose build
+docker compose up -d
+docker compose logs -f web
+```
+
+ログにViteの起動完了が出たら、Windowsのブラウザで [http://localhost:5173](http://localhost:5173) を開きます。表示されるのはVite + Reactの初期画面です。ログ表示はCtrl+Cで終了できます（コンテナは動き続けます）。
+
+```bash
+docker compose exec web npm run typecheck
+docker compose exec web npm run lint
+docker compose exec web npm run build
+docker compose stop
+docker compose start
+docker compose down
+```
+
+初回起動・再起動時はnpm ciの完了を待ってからexecを実行してください。ビルド成果物はホスト側のdist/に生成されます。停止・再起動、依存関係の変更、HMR確認、権限とエラー対処、設定の理由は[開発手順](docs/development.md)を参照してください。
+
+Git管理はすでに開始されています。コミット、push、PR作成、マージはユーザーの明示的な指示がある場合にのみ行います。
