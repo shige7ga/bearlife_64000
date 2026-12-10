@@ -96,7 +96,7 @@ F-06は、すべての経路を1回の人生で必ず通るという意味では
 
 MVPではバックエンド、データベース、認証、生成AI APIを導入しない。ニホンツキノワグマ以外の種への拡張は本MVPの対象に含めない。
 
-初回は4文書の整備を行い、その後React・TypeScript・ViteとDocker Composeによる開発環境を導入した。Node.js 24 LTS、strictモード、静的ビルドを採用する。ゲーム機能、Tailwind CSS、Prettier、Vitest、GitHub Actions、Cloudflare公開、バックエンド、データベースは今回の環境構築に含めない。科学的数値やゲーム仕様の未確定事項は変更しない。
+初回は4文書の整備を行い、その後React・TypeScript・ViteとDocker Composeによる開発環境を導入した。Node.js 24 LTS、strictモード、静的ビルドを採用する。初回環境構築ではゲーム機能、Tailwind CSS、Prettier、Vitest、GitHub Actions、Cloudflare公開、バックエンド、データベースを対象外とした。その後Issue #2でTailwind CSS v4と表示サンプルを導入した。ゲーム機能とその他の未導入技術は引き続き対象外。科学的数値やゲーム仕様の未確定事項は変更しない。
 
 ## 今後の確認観点
 
