@@ -4,7 +4,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験し、生活や生態を楽しく学べるWebゲームを作る。React・TypeScriptとCodexを活用した開発を学ぶことも目的に含む。
 
-React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4を導入済み。ゲーム機能、Prettier、Vitest、CI、配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
+React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettierを導入済み。ゲーム機能、Vitest、CI、配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 
@@ -39,6 +39,15 @@ React・TypeScript・ViteとDocker Composeによる開発環境を整備して�
 - コード、データ、仕様の変更は関連文書にも反映する。
 - 実際に存在するコマンドを使って、変更に応じた検証を行う。未導入のツールで検証したことにしない。
 - ドキュメントのみの作業では、内容の整合性、リンク、差分、変更範囲を確認する。依頼なしにゲーム機能や環境設定を追加しない。
+
+## コード品質と整形
+
+- ESLintはコード品質、Prettierは書式の統一に使用する。React Hooks・TypeScriptなどの既存の品質ルールを不用意に無効化しない。
+- .prettierrc.jsonに従い、スペース2つ、セミコロンなし、シングルクォート、末尾カンマあり、行幅の目安100文字、LFを基本とする。JSON・JSX属性・CSSなどは各構文の整形結果に従う。
+- 変更したコードはDocker内でnpm run formatにより整形し、差分を確認する。Markdownとpackage-lock.jsonなどの除外対象を無理に整形しない。
+- 実装完了前にdocker compose exec web npm run checkを実行する。アプリ・設定・依存関係の変更時はnpm run buildも実行する。
+- checkはlint、format:check、typecheckを順に実行する。未導入のVitestのテストは含まない。
+- エディターとDockerで使用する依存関係が異なる場合は、Docker内のコマンドによる確認結果を基準とする。
 
 ## Git運用
 

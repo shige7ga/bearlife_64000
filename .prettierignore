@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+.git/
+package-lock.json
+.env
+.env.*
+
+# Keep prose and Markdown tables out of bulk code formatting.
+**/*.md

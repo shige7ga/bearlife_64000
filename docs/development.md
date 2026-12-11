@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ゲーム、Prettier、Vitest、CI、配信環境は未実装。Issue作成、コミット、push、PR作成、マージは行っていない。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。ゲーム、Vitest、CI、配信環境は未実装。Issue作成、コミット、push、PR作成、マージは行っていない。
 
 ## 設計の基本方針
 
@@ -71,7 +71,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 
 ## 今後のIssue候補と推奨順序
 
-以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2の最小構成とTailwind CSS、3のうちESLint、4のDocker環境を導入した。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
+以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2の最小構成とTailwind CSS、3のうちESLint・Prettier、4のDocker環境を導入した。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
 
 | 順序 | Issue候補 | 完了の目安・依存関係 |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
 | 13 | Cloudflare Workers Static Assetsで公開できるようにする | ビルド成果物と設定、公開手順を確認する。公開操作はユーザーの明示的な指示に従う |
 
-次の候補は、未導入のPrettier・Vitestの導入をそれぞれ独立したIssueにすること。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
+次の候補は、未導入のVitestの導入を独立したIssueにすること。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
 
 ## 変更ごとの完了確認
 
@@ -355,3 +355,85 @@ src/App.css、ロゴ用スタイル、未使用のReact / Viteロゴを削除し
 - コンテナ再起動後もブラウザで背景・文字色・カード・ボタンが正しく表示され、コンソールエラーがないことを確認した。
 - 名前付きボリュームと起動時npm ciの構成は維持し、未確認インストールスクリプトの追加はなかった。導入時のnpm監査では脆弱性0件だった。
 - 実機・Safari・Firefoxでの確認およびCloudflareへの公開は未実施。ゲーム機能や科学的な確率・数値は追加していない。
+
+## ESLint・Prettierによる品質管理
+
+### 役割と採用した構成
+
+ESLint 10の既存Flat Configを使い、React Hooks、React Refresh、TypeScriptの品質ルールを維持する。Prettier 3.10.2とeslint-config-prettier 10.2.0をDocker内の開発用依存関係として導入し、整形結果が意図せず変わらないよう固定版で管理する。
+
+ESLintは未使用変数やHooksの呼び出し違反などを検出する。Prettierはインデントや改行などをそろえる。eslint.config.jsの最後にeslint-config-prettier/flatを配置し、Prettierと競合する書式ルールだけを無効化する。eslint-plugin-prettierは導入せず、品質検査と整形を別コマンドに分ける。
+
+### コーディング規約と対象範囲
+
+.prettierrc.jsonを唯一の整形ルールとして、スペース2つ、JavaScript / TypeScriptのセミコロンなし、文字列のシングルクォート、可能な場所で末尾カンマあり、行幅の目安100文字、LFを設定する。JSONやJSX属性のクォート、CSSで必要なセミコロンは各構文に従う。長い文字列やTailwindのクラス列は100文字を超えることがある。
+
+.prettierignoreでnode_modules、dist、dist-ssr、coverage、.vite、Git内部、package-lock.json、環境変数ファイルを除外する。ドキュメントの不要な書式変更を避けるため、Markdownは一括整形から除外する。文書は必要な箇所のみ手動で更新する。ESLintもdist、dist-ssr、coverage、.viteを除外し、node_modulesは標準で検査しない。
+
+.gitignoreと.dockerignoreにもcoverageと.viteを追加した。既存の生成物は削除しない。.vscodeはsettings.jsonとextensions.jsonだけをGit管理し、個人用設定の混入を避ける。
+
+### Docker内でのコマンド
+
+Viteのreadyを確認してから実行する。
+
+| コマンド（docker compose exec web に続けて実行） | 内容 |
+| --- | --- |
+| npm run lint | ESLintで品質を確認 |
+| npm run lint:fix | ESLintが修正できる違反を自動修正 |
+| npm run format | Prettierでコードと設定を整形 |
+| npm run format:check | 整形済みかを確認。ファイルは変更しない |
+| npm run typecheck | TypeScriptの型検査 |
+| npm run check | lint → format:check → typecheckを順に実行 |
+| npm run build | 型検査と本番ビルド |
+
+```bash
+docker compose exec web npm run format
+docker compose exec web npm run check
+docker compose exec web npm run build
+```
+
+変更したコードを整形し、完了前にはcheckを実行する。アプリ・設定・依存関係の変更時はbuildも実行する。checkにはVitestのテストやbuildは含まれない。lint:fixやformatの実行後は必ず差分を確認する。停止中はdocker compose run --rm --no-deps web npm run checkのように一時コンテナを利用できる。
+
+競合設定を追加した疑いがある場合は、導入済みのヘルパーを使う。
+
+```bash
+docker compose exec web ./node_modules/.bin/eslint-config-prettier src/App.tsx src/main.tsx vite.config.ts eslint.config.js
+```
+
+### VS Codeの保存時整形とDockerの制約
+
+1. VS CodeでWSL側のプロジェクトを開く。
+2. 拡張機能の推奨一覧（@recommended）からPrettier（esbenp.prettier-vscode）とESLint（dbaeumer.vscode-eslint）を利用する。WSL側で動作する拡張としてインストールする。
+3. .vscode/settings.jsonがPrettierを既定のフォーマッターにし、保存時整形、設定ファイル必須、LFを指定する。
+4. TypeScriptファイルの空白を崩して保存し、自動整形されるか確認する。うまく動かない場合は「出力」のPrettier / ESLintを確認する。確認用の編集は元に戻す。
+
+WSL側のnode_modulesは空のマウント先であり、依存関係の実体はDockerの名前付きボリューム内にある。コンテナ内の/app/node_modulesをWSL上の拡張から直接参照できるわけではない。prettier.prettierPathやeslint.nodePathへコンテナ内パスを指定しても解決しない。
+
+Prettier拡張はローカル版を解決できない場合に拡張内蔵版を利用するため、プラグイン不要の本設定では保存時整形に利用できる。ただし内蔵版とプロジェクト固定版が異なる可能性があり、拡張の版やモジュール解決エラーによって動かない場合もある。正式な確認はDocker内のformatとcheckを基準とする。
+
+ESLint拡張は、ワークスペースなどからESLint本体を解決する必要がある。WSL側に依存関係がない状態では、エディター内のESLint診断を利用できない場合がある。その場合もDocker内のlint / checkは利用できる。
+
+固定版と完全に一致するエディター連携が必要なら、任意でVS CodeのDev Containers拡張の「Attach to Running Container...」からwebコンテナに接続し、/appを開いて両拡張をコンテナ側へインストールする。これにより同じnode_modulesを参照できる。今回はDev Container設定や拡張の自動インストールを追加せず、Composeのマウント構成も変えていない。ホストへのnpm ciやnode_modulesのコピーは必須手順にしない。
+
+実際のVS Code拡張のインストールと保存時整形は未確認。上記の保存・出力確認とDocker内checkで確認できる。
+
+### 参考資料
+
+- [ESLint公式ドキュメント](https://eslint.org/docs/latest/)
+- [Prettierのオプション](https://prettier.io/docs/options)
+- [Prettierの除外設定](https://prettier.io/docs/ignore)
+- [eslint-config-prettier](https://github.com/prettier/eslint-config-prettier)
+- [VS CodeのPrettier拡張とバージョン解決](https://github.com/prettier/prettier-vscode)
+- [VS CodeのESLint拡張](https://github.com/microsoft/vscode-eslint)
+
+### 品質管理環境の検証結果（2026-12-10）
+
+- Docker内でnpm run format、lint、format:check、typecheck、check、buildがすべて成功した。lint:fixも正常終了した。
+- eslint-config-prettierのヘルパーで競合ルールがないことを確認した。
+- 導入前後でReact Hooks・React Refresh・TypeScriptの対象品質ルール33件が維持されていることを、有効設定を比較して確認した。
+- 不整形コードと条件分岐内のHooks呼び出しを標準入力で渡し、PrettierとESLintがそれぞれ想定どおり検出することを確認した。確認用のファイルは作成していない。
+- 整形前後のApp.tsx・main.tsxの変換結果、CSS、tsconfig.json、Composeの解釈結果が同等であることを比較した。ゲームの仕様や挙動は変更していない。
+- ESLint / PrettierのAPIで生成物とロックファイルなどの除外を確認した。READMEなど既存Markdownの一括整形は行っていない。
+- Dockerのビルドと起動、起動時npm ci、localhost:5173のHTTP 200を確認した。依存関係の監査結果は脆弱性0件、未確認インストールスクリプトの追加もなかった。
+- .vscodeの2設定ファイルがGitの除外対象ではないことを確認した。Git運用ルール、要件定義の内容は今回変更していない。
+- VS Code拡張のインストール・保存時の実操作は未確認。WSL側のnode_modulesが空であることは確認済みで、制約と確認方法は上記のとおり。Vitest、CI、Git Hooksは導入していない。

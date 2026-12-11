@@ -33,12 +33,12 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | 開発・ビルド | Vite、Node.js、npm |
 | スタイリング | Tailwind CSS 4.3.5、@tailwindcss/vite 4.3.5 |
 | 開発環境の統一 | Docker / Docker Compose |
-| 静的解析・整形 | ESLint / Prettier |
+| 静的解析・整形 | ESLint 10、Prettier 3.10.2、eslint-config-prettier 10.2.0 |
 | テスト | Vitest |
 | CI | GitHub Actions |
 | 配信 | Cloudflare Workers Static Assets |
 
-開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。Prettier、Vitest、CI、配信設定は今後導入します。
+開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。ESLint・Prettierは導入済みです。Vitest、CI、配信設定は今後導入します。
 
 ## ドキュメント
 
@@ -80,3 +80,24 @@ Git管理はすでに開始されています。コミット、push、PR作成�
 src/index.cssのimportと、vite.config.tsの公式Viteプラグインで連携しています。App.tsxなどのclassNameにbg-stone-50、p-6、md:grid-cols-3のようなクラスを組み合わせて指定します。追加のUIライブラリやv3形式の設定ファイルは使用していません。
 
 [基本的な利用方法と確認手順](docs/development.md)、[公式導入手順](https://tailwindcss.com/docs/installation/using-vite)を参照してください。
+
+
+## コード品質と整形
+
+ESLintは未使用変数やReact Hooksなどの品質検査、Prettierは空白や改行などの整形を担当します。React / TypeScriptの既存ルールを維持し、競合する書式ルールだけをeslint-config-prettierで無効化しています。
+
+```bash
+docker compose exec web npm run lint
+docker compose exec web npm run lint:fix
+docker compose exec web npm run format
+docker compose exec web npm run format:check
+docker compose exec web npm run typecheck
+docker compose exec web npm run check
+docker compose exec web npm run build
+```
+
+formatとlint:fixはファイルを変更します。通常はformat後に差分を確認し、checkとbuildを実行します。checkはLint・整形確認・型検査の一括実行です。
+
+整形規約はスペース2つ、セミコロンなし、シングルクォート、末尾カンマあり、行幅の目安100文字、LFです。.prettierrc.jsonを基準とし、生成物・ロックファイル・Markdownなどは一括整形から除外します。
+
+VS CodeにはPrettier / ESLint拡張の推奨と保存時整形設定を用意しました。WSLからはDockerの名前付きボリューム内の依存関係を直接参照できないため、エディター内のESLint診断には制約があります。正式な確認はDocker内のcheckで行ってください。詳しくは[品質管理・VS Codeの手順](docs/development.md)を参照してください。
