@@ -24,11 +24,21 @@ function App() {
           </span>
         </header>
 
-        <section aria-labelledby="intro-title" className="grid items-center gap-8 py-10 md:grid-cols-2 md:gap-12 md:py-16">
+        <section
+          aria-labelledby="intro-title"
+          className="grid items-center gap-8 py-10 md:grid-cols-2 md:gap-12 md:py-16"
+        >
           <div>
-            <p className="mb-3 text-sm font-semibold tracking-widest text-emerald-800">森からはじまる、小さな物語</p>
-            <h1 id="intro-title" className="text-3xl leading-snug font-bold tracking-tight sm:text-5xl">
-              クマの一生を、<br />のぞいてみよう。
+            <p className="mb-3 text-sm font-semibold tracking-widest text-emerald-800">
+              森からはじまる、小さな物語
+            </p>
+            <h1
+              id="intro-title"
+              className="text-3xl leading-snug font-bold tracking-tight sm:text-5xl"
+            >
+              クマの一生を、
+              <br />
+              のぞいてみよう。
             </h1>
             <p className="mt-5 max-w-md text-base leading-8 text-stone-600">
               生まれてから、一生を終えるまで。クマとしてのくらしを見つめる、人生観察型ゲームをつくっています。
@@ -36,7 +46,10 @@ function App() {
           </div>
 
           <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
-            <div aria-hidden="true" className="mb-5 flex h-28 items-center justify-center rounded-xl bg-emerald-50 text-5xl">
+            <div
+              aria-hidden="true"
+              className="mb-5 flex h-28 items-center justify-center rounded-xl bg-emerald-50 text-5xl"
+            >
               🌲 🐻 🌲
             </div>
             <p className="text-xs font-semibold tracking-wider text-emerald-800">創作サンプル</p>
@@ -50,16 +63,22 @@ function App() {
             >
               サンプル表示を切り替える
             </button>
-            <p className="mt-3 text-xs leading-6 text-stone-500">表示確認用のサンプルです。ゲームはまだ始まりません。</p>
+            <p className="mt-3 text-xs leading-6 text-stone-500">
+              表示確認用のサンプルです。ゲームはまだ始まりません。
+            </p>
           </div>
         </section>
 
         <section aria-labelledby="features-title">
-          <h2 id="features-title" className="mb-4 text-lg font-bold">これから出会う物語</h2>
+          <h2 id="features-title" className="mb-4 text-lg font-bold">
+            これから出会う物語
+          </h2>
           <div className="grid gap-4 md:grid-cols-3">
             {cards.map((card) => (
               <article key={card.title} className="rounded-xl border border-stone-200 bg-white p-6">
-                <span aria-hidden="true" className="text-2xl">{card.icon}</span>
+                <span aria-hidden="true" className="text-2xl">
+                  {card.icon}
+                </span>
                 <h3 className="mt-4 font-bold">{card.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-stone-600">{card.description}</p>
               </article>
