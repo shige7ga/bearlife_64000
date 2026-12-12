@@ -4,7 +4,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験し、生活や生態を楽しく学べるWebゲームを作る。React・TypeScriptとCodexを活用した開発を学ぶことも目的に含む。
 
-React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettierを導入済み。ゲーム機能、Vitest、CI、配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
+React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。ゲーム機能、CI、配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 
@@ -33,7 +33,8 @@ React・TypeScript・ViteとDocker Composeによる開発環境を整備して�
 
 ## 実装と検証
 
-- ゲームロジックにはVitestによるテストを追加する。
+- ゲームロジックにはVitestによるテストを追加する。原則として対象ファイルの隣に対象ファイル名.test.tsを置き、Node環境で検証する。テストAPIはvitestから明示的にimportする。
+- テスト用に未確定のゲーム仕様を決めない。失敗検出の確認に使った変更は元に戻し、作業完了時はすべてのテストを成功状態にする。
 - シード値で同じ人生を再現できるようにする。シミュレーションに影響する乱数や時間を制御できる設計にし、UIの挙動に抽選結果が左右されないようにする。
 - 再現性を保証する前提や範囲は設計時に明示する。データやアルゴリズムの更新をまたぐ互換性を無断で保証しない。
 - コード、データ、仕様の変更は関連文書にも反映する。
@@ -46,7 +47,7 @@ React・TypeScript・ViteとDocker Composeによる開発環境を整備して�
 - .prettierrc.jsonに従い、スペース2つ、セミコロンなし、シングルクォート、末尾カンマあり、行幅の目安100文字、LFを基本とする。JSON・JSX属性・CSSなどは各構文の整形結果に従う。
 - 変更したコードはDocker内でnpm run formatにより整形し、差分を確認する。Markdownとpackage-lock.jsonなどの除外対象を無理に整形しない。
 - 実装完了前にdocker compose exec web npm run checkを実行する。アプリ・設定・依存関係の変更時はnpm run buildも実行する。
-- checkはlint、format:check、typecheckを順に実行する。未導入のVitestのテストは含まない。
+- checkはlint、format:check、typecheck、testを順に実行する。単発テストはnpm run test、変更監視はnpm run test:watchを使う。
 - エディターとDockerで使用する依存関係が異なる場合は、Docker内のコマンドによる確認結果を基準とする。
 
 ## Git運用
