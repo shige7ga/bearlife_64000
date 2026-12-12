@@ -38,7 +38,7 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | CI | GitHub Actions |
 | 配信 | Cloudflare Workers Static Assets |
 
-開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。ESLint・Prettierは導入済みです。Vitestも導入済みです。CI、配信設定は今後導入します。
+開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。ESLint・Prettierは導入済みです。Vitestも導入済みです。GitHub ActionsのCIワークフローも追加しました（GitHub上の実行は未確認）。配信設定は今後導入します。
 
 ## ドキュメント
 
@@ -116,3 +116,13 @@ docker compose exec web npm run check
 testは1回実行、test:watchは変更時に再実行します（qで終了）。checkはlint → format:check → typecheck → testを順に実行し、テスト失敗時も非0で終了します。buildは別途実行してください。
 
 テストコードもESLint・Prettier・TypeScriptの対象です。ゲームロジックや未確定の生態・確率は今回実装していません。[テストの書き方と今後の方針](docs/development.md)、[Vitest公式ガイド](https://vitest.dev/guide/)を参照してください。
+
+## GitHub ActionsによるCI
+
+CI（継続的インテグレーション）は、変更のたびに品質チェックやテストを自動実行し、不具合を早く見つける仕組みです。[CIワークフロー](.github/workflows/ci.yml)は、main宛てPRの作成・更新、mainへのpush、Actions画面からの手動実行で動きます。
+
+GitHubが用意するUbuntu上で、.node-versionのNode.jsとnpm ciを使い、ESLint、Prettier、Vitest、TypeScript、本番ビルドを検証します。Lint・整形確認・テストは個別ステップ、型検査はbuild内でtypecheckを呼んで一度だけ実行します。ローカル用のcheckコマンドは維持しています。
+
+結果は[リポジトリのActions](https://github.com/shige7ga/bearlife_64000/actions)またはPRのChecksから確認できます。GitHub上での初回実行は未確認です。手動実行には、ワークフローがデフォルトブランチmainに存在する必要があります。
+
+詳しい設定の意味、失敗時の対応、初回確認と任意のブランチ保護設定は[開発方針](docs/development.md)を参照してください。ローカルでは引き続きDocker内のcheckとbuildを実行し、CIではNode.js上で直接同じツールを使います。デプロイは行いません。
