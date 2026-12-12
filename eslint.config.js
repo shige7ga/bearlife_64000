@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import eslintConfigPrettier from 'eslint-config-prettier/flat'
 
 export default defineConfig([
-  globalIgnores(['dist', 'dist-ssr', 'coverage', '.vite', '.vitest']),
+  globalIgnores(['dist', 'dist-ssr', 'coverage', '.vite', '.vitest', '.wrangler']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

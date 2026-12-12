@@ -36,9 +36,9 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | 静的解析・整形 | ESLint 10、Prettier 3.10.2、eslint-config-prettier 10.2.0 |
 | テスト | Vitest 5.1.2（Node環境の単体テスト） |
 | CI | GitHub Actions |
-| 配信 | Cloudflare Workers Static Assets |
+| 配信 | Cloudflare Workers Static Assets、Workers Builds、Wrangler 4.173.1 |
 
-開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。ESLint・Prettierは導入済みです。Vitestも導入済みです。GitHub ActionsのCIワークフローも追加しました（GitHub上の実行は未確認）。配信設定は今後導入します。
+開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。ESLint・Prettierは導入済みです。Vitestも導入済みです。GitHub ActionsのCIワークフローも追加しました（GitHub上の実行は未確認）。Cloudflare向けの設定とドライランを整備しました。GitHub接続と実際の公開は未実施です。
 
 ## ドキュメント
 
@@ -47,6 +47,7 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | [AGENTS.md](AGENTS.md) | Codexが遵守する開発ルール |
 | [docs/requirements.md](docs/requirements.md) | 確定仕様、目標、未確定事項、MVPの対象範囲 |
 | [docs/development.md](docs/development.md) | 開発方針、Git運用、段階的な開発手順、Issue候補 |
+| [docs/deployment.md](docs/deployment.md) | Cloudflareの設定、GitHub接続、初回公開、自動デプロイと復旧手順 |
 
 ## 開発開始（WSL2のUbuntu）
 
@@ -126,3 +127,21 @@ GitHubが用意するUbuntu上で、.node-versionのNode.jsとnpm ciを使い、
 結果は[リポジトリのActions](https://github.com/shige7ga/bearlife_64000/actions)またはPRのChecksから確認できます。GitHub上での初回実行は未確認です。手動実行には、ワークフローがデフォルトブランチmainに存在する必要があります。
 
 詳しい設定の意味、失敗時の対応、初回確認と任意のブランチ保護設定は[開発方針](docs/development.md)を参照してください。ローカルでは引き続きDocker内のcheckとbuildを実行し、CIではNode.js上で直接同じツールを使います。デプロイは行いません。
+
+## Cloudflareへの公開準備（Issue #12）
+
+Workers Static Assetsでdist/を配信し、Workers Buildsでmainの更新をビルド・公開する構成です。Wranglerを開発用依存関係に追加し、wrangler.jsoncにWorker名、静的ファイルの場所、SPA向けの配信設定を記載しました。アプリ用のWorkerスクリプトは追加していません。
+
+公開しない設定確認は、Viteのreadyを確認してから実行します。
+
+```bash
+docker compose exec web npm run check
+docker compose exec web npm run build
+docker compose exec -e WRANGLER_SEND_METRICS=false web npm run deploy:dry-run
+```
+
+deploy:dry-runは既存のdist/を検証するため、先にbuildが必要です。npm run deployは実際に公開するコマンドで、上記の確認には使いません。
+
+DockerではNode.js 24.24.0 / npm 11.21.3を使用します。Cloudflareには.node-versionとpackageManager: npm@11.21.3を読み込ませ、標準環境のnpmとの差を避けます。詳細と管理画面に入力する値は[公開手順](docs/deployment.md)を参照してください。
+
+**実装済み**：依存関係、設定ファイル、npmコマンド、公開手順。**ユーザーが行う作業**：Cloudflareへのログイン、GitHub連携、無料プランの確認、初回公開と自動デプロイの確認です。公開URLはまだ取得していません。

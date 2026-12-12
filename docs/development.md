@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。GitHub上の初回実行は未確認で、ゲームと配信環境は未実装。今回、Issue作成、コミット、push、PR作成、マージは行っていない。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。Cloudflare管理画面でのGitHub接続・公開とゲーム機能は未実施。今回、Issue作成、コミット、push、PR作成、マージは行っていない。
 
 ## 設計の基本方針
 
@@ -87,7 +87,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 10 | 最小UIで誕生から振り返りまでつなぐ | 進行操作、状態、イベント、死亡後の振り返り、根拠区分の表示を通して確認する。8・9に依存 |
 | 11 | ドット絵を用意して画面に組み込む | 表現方針、素材の権利・出典を確認し、必要な素材を決めて組み込む。10と調整する |
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
-| 13 | Cloudflare Workers Static Assetsで公開できるようにする | ビルド成果物と設定、公開手順を確認する。公開操作はユーザーの明示的な指示に従う |
+| 13 | Cloudflare Workers Static Assetsで公開できるようにする | Issue #12で設定と公開しない検証を整備。GitHub接続・初回公開・自動デプロイの確認はユーザーが実施 |
 
 次は、Issue #11のPRでCIの初回実行を確認したうえで、科学的根拠の調査・管理方針、時間進行・状態・生活経路の最小設計を整理する。ゲームロジックに着手する場合は、その前に未確定の時間進行・状態・抽選条件を整理する。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
 
@@ -194,7 +194,7 @@ npm updateはpackage.jsonの範囲内で更新する。メジャー更新は対�
 
 npm run buildは既存のnpm run typecheck（tsc -b）を呼んでからvite buildを行い、ホストのdist/に静的ファイルを生成する。tsconfig.app.jsonとtsconfig.node.jsonは公式テンプレートのstrict: trueを維持する。Viteの開発サーバーだけでは型検査は保証されないため、typecheckまたはbuildを実行する。
 
-dist/は将来の静的配信用の成果物で、Gitには含めない。Cloudflareの設定・公開は今回実装しない。
+dist/は静的配信用の成果物で、Gitには含めない。Issue #12でCloudflare向け設定を追加した。管理画面でのGitHub接続と公開は[デプロイ手順](deployment.md)に従ってユーザーが行う。
 
 ### HMRとファイル監視
 
@@ -647,3 +647,48 @@ CIワークフローを追加するだけでは、失敗したPRのマージを�
 - docker compose config --quiet、開発サーバーのlocalhost:5173へのHTTP 200応答、git diff --check、文書内の相対リンクを確認した。
 - package-lock.json、.node-version、Dockerfile、compose.yml、Vite・ESLint・TypeScriptの設定、アプリとテストのソースは変更していない。ブラウザの再操作・HMR・Dockerイメージの再ビルドは今回未実施（それらの実装・設定は変更していない）。
 - GitHub上のAction自体の起動、キャッシュ復元、PR更新時のキャンセル、main push、手動実行は未確認。commit / push / PR作成を行っていないため、上記の初回確認手順を実施する。ローカル実行の成功をGitHub上の成功として扱わない。
+
+## Cloudflare公開設定（Issue #12）
+
+Wrangler 4.173.1をDocker内で開発用依存関係に追加した。React・Viteの開発サーバー、CIのワークフロー、DockerfileとComposeの構成は維持する。WorkerスクリプトやCloudflare Viteプラグインは追加しない。
+
+- wrangler.jsonc：dist/をWorkers Static Assetsとして公開する設定。Worker名はbearlife-64000、SPAの未一致パスにはindex.htmlを返す。
+- package.json：deploy:dry-runとdeployを追加。前者は公開せず設定を確認し、後者は公開操作となる。既存コマンドは維持する。
+- packageManager: npm@11.21.3：Workers BuildsのnpmをDockerにそろえる。.node-versionでNode.js 24.24.0を指定する。
+- .wrangler/：Wranglerのローカル生成物。.dev.vars*：ローカルの秘密値用ファイル。Git・Docker送信・Prettierから除外し、.wranglerはESLintからも除外する。
+- Cloudflareのビルドでは自動依存インストールを無効にし、明示的にnpm ciを行う。設定値は[デプロイ手順](deployment.md)を参照する。
+
+### 公開しない検証
+
+```bash
+docker compose exec web npm run format
+docker compose exec web npm run check
+docker compose exec web npm run build
+docker compose exec -e WRANGLER_SEND_METRICS=false web npm run deploy:dry-run
+```
+
+buildで生成したdist/をドライランが読み取る。ドライランにはCloudflareログインは不要で、実際のアップロード・配信設定・アカウント権限までは検証しない。WRANGLER_SEND_METRICS=falseはこのコマンドの利用状況送信を無効にするための任意指定。
+
+### インストール時の警告の確認
+
+workerd@1.20261208.1のpostinstall警告を確認した。node_modules/workerd/install.jsは、OS別の実行ファイルの配置とバージョン検査を行い、OS別パッケージがない場合には同じバージョンをnpmから取得する処理を持つ。今回のLinux環境ではOS別パッケージが解決できること、実行ファイルの--versionが成功することを確認した。内容と公式パッケージを確認したうえで、次の操作によりそのバージョンだけを許可した。
+
+```bash
+docker compose exec web npm install-scripts approve workerd@1.20261208.1
+docker compose exec web npm ci
+docker compose exec web npm install-scripts ls
+```
+
+許可はpackage.jsonのallowScriptsに保存済みで、通常のセットアップ時に再承認する必要はない。今後Wrangler更新でworkerdのバージョンが変わった場合は、再度内容を確認する。一括許可は行わない。
+
+別途、node-domexception@1.0.0の非推奨警告が残る。依存経路はwrangler → cloudflare@5.2.0 → formdata-node@4.4.1 → node-domexception。Node.js 24が備えるDOMExceptionの代替実装用パッケージで、Node.js 24では既存のネイティブ実装を使用する。導入時のnpm監査は脆弱性0件。ビルドとドライランの失敗ではなく、上流依存の非推奨通知として扱い、無関係な強制上書きは追加しない。更新時に依存経路と警告の解消状況を確認する。
+
+### Issue #12のローカル検証結果（2026-12-12）
+
+- Docker内のnpm ci、npm run format、npm run check、npm run build、npm run deploy:dry-runが成功。単体テストは2件成功し、dist/index.htmlとJavaScript・CSSを生成した。
+- .node-versionに一致する公式Node.js 24.24.0 / npm 11.21.3を使い、Dockerを介さないUbuntu上の一時コピーでも、既存CIの全runコマンドとドライランが成功した。Cloudflareの実環境やGitHub上の新しいCI実行は未確認。
+- docker compose config --quietとdocker compose buildが成功。up -dで再作成後、起動時npm ciとViteのready、localhost:5173のHTTP 200とReactのルート要素を確認した。
+- npm install-scripts lsは未確認0件。導入・クリーンインストール時のnpm監査は脆弱性0件。node-domexceptionの非推奨警告は上記の経路で残る。npmの最新版通知による自動更新は行わず、固定版を維持する。
+- ロックファイルに追加した依存を確認し、既存パッケージのバージョンに変更がないことを確認した。
+- Dockerfile・Compose・Vite設定・既存CIワークフロー・アプリとテストのソースは変更していない。ブラウザでの再操作とHMRの再検証は未実施で、ゲーム・UIは今回の変更対象に含めていない。
+- git diff --check、文書内の相対リンク、.wranglerと.dev.vars類のGit除外を確認した。公開URL、Cloudflareの権限・実配信・SPAフォールバック、mainからの自動デプロイ、ロールバックはユーザーによる確認が必要。

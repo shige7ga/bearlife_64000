@@ -11,3 +11,8 @@ package-lock.json
 
 # Keep prose and Markdown tables out of bulk code formatting.
 **/*.md
+
+# Wrangler local state and local secrets
+.wrangler/
+.dev.vars*
+!.dev.vars.example

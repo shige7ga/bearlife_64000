@@ -48,14 +48,14 @@ F-06は、すべての経路を1回の人生で必ず通るという意味では
 
 - React、TypeScript、Vite、Tailwind CSS、Node.js、npmを使用する。
 - Docker / Docker Compose、ESLint / Prettier、Vitest、GitHub Actionsを使用する。
-- Cloudflare Workers Static Assetsで配信する。
+- Cloudflare Workers Static Assetsで配信し、Workers BuildsでGitHubのmain更新からビルド・デプロイする。
 - Windows、WSL2、Ubuntu、VS Codeでの開発を想定する。
 - UI、シミュレーションロジック、イベントデータ、物語、科学的根拠を分離する。
 - 過剰な設計を避け、初学者にも理解しやすいコードを優先する。
 - ゲームロジックにはテストを追加し、シードによる再現性を検証する。
 - MVPではバックエンド、データベース、認証、生成AI APIを使用しない。
 
-使用技術は方針として確定しているが、Node.jsは24 LTS（固定版は.node-version）を採用した。導入済みの設定は開発方針を参照し、未導入の技術、テストやCIの具体的な構成は今後決定する。
+使用技術は方針として確定しているが、Node.jsは24 LTS（固定版は.node-version）を採用した。テスト・CIなどの導入状況は[開発方針](development.md)、Cloudflareの設定・接続・公開の状況は[デプロイ手順](deployment.md)を参照する。設定の実装と実際の公開は区別する。
 
 ## 科学的根拠の扱い
 
@@ -88,7 +88,7 @@ F-06は、すべての経路を1回の人生で必ず通るという意味では
 | UIと素材 | 画面構成、操作方法、対応端末・ブラウザ、ドット絵の作成・調達方法、素材ライセンス、読みやすさへの配慮 |
 | 科学的根拠 | 調査対象、出典管理形式、記述ごとの区分方法、不確実性と出典の表示方法、確認手順 |
 | 保存 | 途中保存、ブラウザ内への保存、再開の要否と範囲 |
-| 環境・公開 | Node.js 24 LTSとDocker開発構成は導入済み。未導入技術の設定、CIの実行項目、Cloudflareの設定と公開手順は未確定 |
+| 環境・公開 | 開発・品質管理・CIの設定は導入済み。Cloudflare向け設定と公開手順はIssue #12で整備。アカウント・GitHub接続・初回公開・公開URLはユーザー操作後に確認 |
 
 出生季節、性比、寿命、状態値の範囲、イベントの重みなどに暗黙の既定値を置かない。「内部時間が四季」であることから「1イベントで1季節進む」とは決めない。
 
@@ -96,7 +96,7 @@ F-06は、すべての経路を1回の人生で必ず通るという意味では
 
 MVPではバックエンド、データベース、認証、生成AI APIを導入しない。ニホンツキノワグマ以外の種への拡張は本MVPの対象に含めない。
 
-初回は4文書の整備を行い、その後React・TypeScript・ViteとDocker Composeによる開発環境を導入した。Node.js 24 LTS、strictモード、静的ビルドを採用する。初回環境構築ではゲーム機能、Tailwind CSS、Prettier、Vitest、GitHub Actions、Cloudflare公開、バックエンド、データベースを対象外とした。その後Issue #2でTailwind CSS v4と表示サンプルを導入した。ゲーム機能とその他の未導入技術は引き続き対象外。科学的数値やゲーム仕様の未確定事項は変更しない。
+初回は4文書の整備を行い、その後React・TypeScript・ViteとDocker Composeによる開発環境を導入した。Node.js 24 LTS、strictモード、静的ビルドを採用する。初回環境構築ではゲーム機能、Tailwind CSS、Prettier、Vitest、GitHub Actions、Cloudflare公開、バックエンド、データベースを対象外とした。Issue #2でTailwind CSS v4と表示サンプルを導入し、続いてPrettier・Vitest・GitHub Actionsを導入した。Issue #12でCloudflare向け設定と公開手順を整備した。ゲーム機能の実装と実際の公開は今回の対象外。科学的数値やゲーム仕様の未確定事項は変更しない。
 
 ## 今後の確認観点
 
