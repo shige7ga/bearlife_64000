@@ -4,14 +4,14 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験し、生活や生態を楽しく学べるWebゲームを作る。React・TypeScriptとCodexを活用した開発を学ぶことも目的に含む。
 
-React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。GitHub ActionsのCIワークフローを追加済み（GitHub上の実行は未確認）。ゲーム機能と配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
+React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。GitHub ActionsのCIワークフローを追加済み（GitHub上の実行は未確認）。Cloudflare Workers Static Assets / Workers Builds向けの設定とWranglerによるドライランを整備済み。Cloudflareへの接続・公開とゲーム機能は未実施。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 
 - 現在のディレクトリ構成、既存ファイル、適用される指示、Gitの状態を確認する。
 - Git未初期化の場合はその事実を報告し、依頼範囲を超えて初期化しない。
 - 依頼された範囲に絞って作業する。既存の変更を勝手に取り消したり、上書きしたりしない。
-- 仕様は[要件定義](docs/requirements.md)、作業手順は[開発方針](docs/development.md)を参照する。
+- 仕様は[要件定義](docs/requirements.md)、作業手順は[開発方針](docs/development.md)、公開設定・手順は[デプロイ手順](docs/deployment.md)を参照する。
 - 指示と文書の不整合を見つけた場合は明示する。未確定事項を確定済みとして扱わない。
 
 ## MVPの前提
@@ -51,6 +51,9 @@ React・TypeScript・ViteとDocker Composeによる開発環境を整備して�
 - CIはmain宛てPR、mainへのpush、手動実行を対象とし、Node.js上でLint・整形確認・単体テスト・型検査・本番ビルドを行う。buildはtypecheckを呼ぶため、CIで型検査を重複実行しない。ローカルでは従来どおりcheckとbuildを実行する。
 - CIでは自動修正や失敗の無視を行わない。Action更新時は公式の互換性とコミットSHAを確認し、Node.js更新時は.node-version・Dockerfile・付属npmの整合性を確認する。GitHub上の実行結果とローカルの確認結果は区別して報告する。
 - エディターとDockerで使用する依存関係が異なる場合は、Docker内のコマンドによる確認結果を基準とする。
+- Node.jsは.node-versionとDockerfile、npmはpackage.jsonのpackageManagerとの一致を確認する。インストールスクリプトの新規警告は内容を調べ、必要なパッケージの確認済みバージョンだけをallowScriptsで許可する。
+- 公開設定を変更した場合はbuild後にDocker内でnpm run deploy:dry-runを実行する。npm run deployは実際の公開操作であり、ドライランと区別する。Cloudflareの管理画面操作と公開はユーザーが担当する。
+- GitHub Actionsは品質確認、Workers Buildsはビルドとデプロイを担当する。両者の連携・実行結果を未確認のまま保証しない。
 
 ## Git運用
 
