@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。ゲーム、Vitest、CI、配信環境は未実装。Issue作成、コミット、push、PR作成、マージは行っていない。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。ゲーム、CI、配信環境は未実装。Issue作成、コミット、push、PR作成、マージは行っていない。
 
 ## 設計の基本方針
 
@@ -71,7 +71,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 
 ## 今後のIssue候補と推奨順序
 
-以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2の最小構成とTailwind CSS、3のうちESLint・Prettier、4のDocker環境を導入した。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
+以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2の最小構成とTailwind CSS、3のESLint・Prettier・Vitest、4のDocker環境を導入した。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
 
 | 順序 | Issue候補 | 完了の目安・依存関係 |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
 | 13 | Cloudflare Workers Static Assetsで公開できるようにする | ビルド成果物と設定、公開手順を確認する。公開操作はユーザーの明示的な指示に従う |
 
-次の候補は、未導入のVitestの導入を独立したIssueにすること。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
+次の候補は、導入済みの品質確認をGitHub Actionsで実行する環境の整備。ゲームロジックに着手する場合は、その前に未確定の時間進行・状態・抽選条件を整理する。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
 
 ## 変更ごとの完了確認
 
@@ -99,7 +99,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 - 差分とGitの状態を確認し、既存変更や無関係なファイルを巻き込んでいないか確認する。Git未初期化ならその旨を記録する。
 - 日本語で変更内容、理由、検証結果、未確定事項、次のIssue候補を報告する。
 
-導入済みのコマンドと手順は以下を参照する。未導入のVitestなどを実行済みとしない。
+導入済みのコマンドと手順は以下を参照する。未導入のツールを実行済みとしない。
 
 ## Docker開発環境の構築と操作
 
@@ -383,7 +383,7 @@ Viteのreadyを確認してから実行する。
 | npm run format | Prettierでコードと設定を整形 |
 | npm run format:check | 整形済みかを確認。ファイルは変更しない |
 | npm run typecheck | TypeScriptの型検査 |
-| npm run check | lint → format:check → typecheckを順に実行 |
+| npm run check | lint → format:check → typecheck → testを順に実行 |
 | npm run build | 型検査と本番ビルド |
 
 ```bash
@@ -392,7 +392,7 @@ docker compose exec web npm run check
 docker compose exec web npm run build
 ```
 
-変更したコードを整形し、完了前にはcheckを実行する。アプリ・設定・依存関係の変更時はbuildも実行する。checkにはVitestのテストやbuildは含まれない。lint:fixやformatの実行後は必ず差分を確認する。停止中はdocker compose run --rm --no-deps web npm run checkのように一時コンテナを利用できる。
+変更したコードを整形し、完了前にはcheckを実行する。アプリ・設定・依存関係の変更時はbuildも実行する。checkにはVitestの単体テストを含む。buildは別コマンドとする。lint:fixやformatの実行後は必ず差分を確認する。停止中はdocker compose run --rm --no-deps web npm run checkのように一時コンテナを利用できる。
 
 競合設定を追加した疑いがある場合は、導入済みのヘルパーを使う。
 
@@ -436,4 +436,97 @@ ESLint拡張は、ワークスペースなどからESLint本体を解決する�
 - ESLint / PrettierのAPIで生成物とロックファイルなどの除外を確認した。READMEなど既存Markdownの一括整形は行っていない。
 - Dockerのビルドと起動、起動時npm ci、localhost:5173のHTTP 200を確認した。依存関係の監査結果は脆弱性0件、未確認インストールスクリプトの追加もなかった。
 - .vscodeの2設定ファイルがGitの除外対象ではないことを確認した。Git運用ルール、要件定義の内容は今回変更していない。
-- VS Code拡張のインストール・保存時の実操作は未確認。WSL側のnode_modulesが空であることは確認済みで、制約と確認方法は上記のとおり。Vitest、CI、Git Hooksは導入していない。
+- VS Code拡張のインストール・保存時の実操作は未確認。WSL側のnode_modulesが空であることは確認済みで、制約と確認方法は上記のとおり。品質管理環境の整備時点ではVitest、CI、Git Hooksは未導入だった。Vitestは下記の作業で導入した。
+
+## Vitestによる単体テスト
+
+### 役割と構成
+
+Vitest 5.1.2を開発用依存関係として固定版で導入した。既存のNode.js 24.24.0、Vite 7.3.8、TypeScript 5.9.3で互換性と動作を確認した。
+
+Vitestはテストファイルを探し、Viteの変換機能でTypeScriptを実行可能にして、関数の結果と期待値を比較する。今回はブラウザを用意せず、Node環境でUIから独立したゲームロジックを検証するための基盤とする。テスト実行だけではTypeScriptの型検査を保証しないため、typecheckも別途実行する。
+
+- vite.config.tsにtest設定を追加し、React・Tailwind・ポート・ファイル監視の既存設定を共用する。vitest.config.tsは作成しない。
+- defineConfigをvitest/configからimportし、同じ設定ファイル内のtestも型検査できるようにする。
+- environment: 'node'を明示し、globals: falseでdescribe / it / expectは各ファイルからimportする。
+- include: ['src/**/*.test.ts']で今回の単体テストの対象を限定する。
+- テストはsrc配下のため、既存のtsconfig.app.json、ESLint、Prettierの対象になる。新しい型検査プロジェクトやテスト用グローバル定義は追加しない。
+- .vitestは将来のレポート等の生成先として、Git、Dockerビルド送信、ESLint、Prettierの対象外にする。生成物はコミットしない。
+
+### 実行方法
+
+コンテナ起動時のnpm ciとViteのreadyを確認してから、WSLのプロジェクトルートで実行する。
+
+```bash
+docker compose exec web npm run test
+docker compose exec web npm run test:watch
+docker compose exec web npm run check
+docker compose exec web npm run build
+```
+
+testはvitest runを1回実行して終了する。test:watchはvitestを起動し、変更を検知するたびに再実行する。watchはqで終了する。対話操作のため通常はexecに-Tを付けない。
+
+コンテナ停止中でも、単発テストはdocker compose run --rm --no-deps web npm run testで実行できる。watchは終了するまで動き続けるため、通常の一括品質確認には含めない。
+
+checkはlint → format:check → typecheck → testを順に実行する。途中で失敗すれば非0の終了コードで停止する。buildは従来どおり別途実行する。テスト失敗を隠す設定や、失敗時に成功終了する処理は入れていない。
+
+### 配置と命名
+
+原則として対象ファイルの隣に、対象ファイル名.test.tsを置く。
+
+```text
+src/
+  examples/
+    add.ts
+    add.test.ts
+```
+
+実際のロジックを追加する際も、例えばtime.tsとtime.test.tsを同じディレクトリに置く。今回のexamplesはテスト環境確認専用で、App.tsxからは読み込まない。将来、実際のロジックのテストがそろったらサンプルの整理を検討する。
+
+将来の統合テストはtests/integration/、ブラウザE2Eテストはe2e/など、単体テストと分かる別の場所に配置する方針とする。具体的な構成・実行ツールは導入時に決定する。現在のincludeではこれらを実行しないため、将来の導入時に実行設定・型検査対象も合わせて見直す。今回はディレクトリや別テスト環境を先行作成しない。
+
+### 基本的な書き方
+
+```ts
+import { describe, expect, it } from 'vitest'
+import { add } from './add'
+
+describe('add', () => {
+  it('2つの数を足した結果を返す', () => {
+    expect(add(1, 2)).toBe(3)
+  })
+})
+```
+
+describeは検証対象のまとまり、itは確認したい振る舞い、expectには実際の結果、toBeには期待値を書く。例は「1と2を渡すと3を返す」という契約を確認する。オブジェクトや配列の内容を比べる場合はtoEqualなど、対象に適した比較を使う。
+
+期待値を3から4にすると、「実際は3、期待は4」という不一致で失敗する。失敗確認のための変更は必ず戻し、最後にtestとcheckが成功することを確認する。故意に失敗するテストを残さない。
+
+### 今後のゲームロジックへの活用
+
+- イベント抽選：同じシードと同じ前提で結果が再現されること、抽選対象の条件が守られることを検証する。
+- 時間経過：合意した季節の順序や年齢の更新規則を検証する。
+- 状態管理：決定済みの栄養・健康の変化や範囲、境界条件を検証する。
+- 死亡判定：確定した終了条件を満たす場合と満たさない場合を分けて検証する。
+- 乱数・時刻・外部状態に依存する処理は制御できる形にし、テストの実行順や実際の日時によって結果が変わらないようにする。
+
+これらの具体的な数値・確率・判定条件は未確定。テストを書くために独断で決めない。今回のaddはクマの生態やゲームの仕様を表す関数ではない。
+
+React Testing Library、jsdom、E2E、カバレッジ、GitHub Actions、デプロイは今回導入しない。既存のVS Codeの依存参照制約も引き続き適用され、Docker内のcheckを基準とする。
+
+### 公式資料
+
+- [Vitestの開始手順](https://vitest.dev/guide/)
+- [Vite設定の共用](https://vitest.dev/config/)
+- [テスト環境](https://vitest.dev/guide/environment)
+
+### Vitest環境の検証結果（2026-12-12）
+
+- Docker内でVitest 5.1.2を導入し、Vite 7.3.8を既存のプラグインと重複なく共用していることを確認した。
+- npm run test：1ファイル・2テストが成功。
+- npm run test:watch：対話端末で起動し、テスト変更時の自動再実行を確認。意図的な失敗を検出し、復元後に2件成功へ戻ることを確認した。新規に成功状態で起動したwatchはqで終了コード0となることも確認した。
+- 期待値を一時的に3から4へ変えた状態では、npm run checkがlint・format:check・typecheckを通過後、テスト段階で終了コード1になった。finallyでテストを復元し、故意の失敗を残していない。
+- テストファイルがtscの対象一覧に含まれること、ESLintの品質ルールとPrettierのTypeScriptパーサーが適用されることを確認した。
+- Dockerのビルド・起動、本番ビルドが成功。既存の画面表示とサンプルボタンの切り替え、ブラウザのコンソールエラーがないことも確認した。
+- App.tsxなどのUIコード、Dockerfile・Composeの実行設定、TypeScriptの既存設定は変更していない。テスト専用のサンプルは画面からimportしない。
+- React Testing Library、jsdom、E2E、カバレッジ、CI、デプロイは対象外。VS Codeのテスト拡張の導入・操作や、実際のゲームロジックのテストは未実施。

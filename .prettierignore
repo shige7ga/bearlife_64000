@@ -3,6 +3,7 @@ dist/
 dist-ssr/
 coverage/
 .vite/
+.vitest/
 .git/
 package-lock.json
 .env
