@@ -4,7 +4,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験し、生活や生態を楽しく学べるWebゲームを作る。React・TypeScriptとCodexを活用した開発を学ぶことも目的に含む。
 
-React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。ゲーム機能、CI、配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
+React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。GitHub ActionsのCIワークフローを追加済み（GitHub上の実行は未確認）。ゲーム機能と配信環境は未実装。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 
@@ -48,6 +48,8 @@ React・TypeScript・ViteとDocker Composeによる開発環境を整備して�
 - 変更したコードはDocker内でnpm run formatにより整形し、差分を確認する。Markdownとpackage-lock.jsonなどの除外対象を無理に整形しない。
 - 実装完了前にdocker compose exec web npm run checkを実行する。アプリ・設定・依存関係の変更時はnpm run buildも実行する。
 - checkはlint、format:check、typecheck、testを順に実行する。単発テストはnpm run test、変更監視はnpm run test:watchを使う。
+- CIはmain宛てPR、mainへのpush、手動実行を対象とし、Node.js上でLint・整形確認・単体テスト・型検査・本番ビルドを行う。buildはtypecheckを呼ぶため、CIで型検査を重複実行しない。ローカルでは従来どおりcheckとbuildを実行する。
+- CIでは自動修正や失敗の無視を行わない。Action更新時は公式の互換性とコミットSHAを確認し、Node.js更新時は.node-version・Dockerfile・付属npmの整合性を確認する。GitHub上の実行結果とローカルの確認結果は区別して報告する。
 - エディターとDockerで使用する依存関係が異なる場合は、Docker内のコマンドによる確認結果を基準とする。
 
 ## Git運用

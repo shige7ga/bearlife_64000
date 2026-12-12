@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。ゲーム、CI、配信環境は未実装。Issue作成、コミット、push、PR作成、マージは行っていない。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。GitHub上の初回実行は未確認で、ゲームと配信環境は未実装。今回、Issue作成、コミット、push、PR作成、マージは行っていない。
 
 ## 設計の基本方針
 
@@ -71,7 +71,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 
 ## 今後のIssue候補と推奨順序
 
-以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2の最小構成とTailwind CSS、3のESLint・Prettier・Vitest、4のDocker環境を導入した。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。Issue番号は未採番。
+以下は当初の段階的なIssue候補。今回、Git管理の開始は確認済みで、2の最小構成とTailwind CSS、3のESLint・Prettier・Vitest、4のDocker環境を導入した。5のCIワークフローはIssue #11で追加した（GitHub上の実行は未確認）。GitHub上のIssueはこの作業では作成していない。原則として表の1行を1Issueとし、大きくなる場合は受け入れ条件が独立する単位に分割する。表の順序はGitHubのIssue番号とは異なる。
 
 | 順序 | Issue候補 | 完了の目安・依存関係 |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
 | 13 | Cloudflare Workers Static Assetsで公開できるようにする | ビルド成果物と設定、公開手順を確認する。公開操作はユーザーの明示的な指示に従う |
 
-次の候補は、導入済みの品質確認をGitHub Actionsで実行する環境の整備。ゲームロジックに着手する場合は、その前に未確定の時間進行・状態・抽選条件を整理する。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
+次は、Issue #11のPRでCIの初回実行を確認したうえで、科学的根拠の調査・管理方針、時間進行・状態・生活経路の最小設計を整理する。ゲームロジックに着手する場合は、その前に未確定の時間進行・状態・抽選条件を整理する。科学的根拠の調査は環境構築と並行して進められるが、今回の文書整備では新たな調査結果や数値を確定しない。
 
 ## 変更ごとの完了確認
 
@@ -192,7 +192,7 @@ npm updateはpackage.jsonの範囲内で更新する。メジャー更新は対�
 
 ### ビルドとTypeScript
 
-npm run buildは「tsc -b」で型検査してから「vite build」を行い、ホストのdist/に静的ファイルを生成する。tsconfig.app.jsonとtsconfig.node.jsonは公式テンプレートのstrict: trueを維持する。Viteの開発サーバーだけでは型検査は保証されないため、typecheckまたはbuildを実行する。
+npm run buildは既存のnpm run typecheck（tsc -b）を呼んでからvite buildを行い、ホストのdist/に静的ファイルを生成する。tsconfig.app.jsonとtsconfig.node.jsonは公式テンプレートのstrict: trueを維持する。Viteの開発サーバーだけでは型検査は保証されないため、typecheckまたはbuildを実行する。
 
 dist/は将来の静的配信用の成果物で、Gitには含めない。Cloudflareの設定・公開は今回実装しない。
 
@@ -512,7 +512,7 @@ describeは検証対象のまとまり、itは確認したい振る舞い、expe
 
 これらの具体的な数値・確率・判定条件は未確定。テストを書くために独断で決めない。今回のaddはクマの生態やゲームの仕様を表す関数ではない。
 
-React Testing Library、jsdom、E2E、カバレッジ、GitHub Actions、デプロイは今回導入しない。既存のVS Codeの依存参照制約も引き続き適用され、Docker内のcheckを基準とする。
+Vitest導入時点ではReact Testing Library、jsdom、E2E、カバレッジ、GitHub Actions、デプロイは対象外とした。GitHub Actionsは下記のIssue #11で追加した。既存のVS Codeの依存参照制約も引き続き適用され、Docker内のcheckを基準とする。
 
 ### 公式資料
 
@@ -530,3 +530,120 @@ React Testing Library、jsdom、E2E、カバレッジ、GitHub Actions、デプ�
 - Dockerのビルド・起動、本番ビルドが成功。既存の画面表示とサンプルボタンの切り替え、ブラウザのコンソールエラーがないことも確認した。
 - App.tsxなどのUIコード、Dockerfile・Composeの実行設定、TypeScriptの既存設定は変更していない。テスト専用のサンプルは画面からimportしない。
 - React Testing Library、jsdom、E2E、カバレッジ、CI、デプロイは対象外。VS Codeのテスト拡張の導入・操作や、実際のゲームロジックのテストは未実施。
+
+## GitHub ActionsによるCI（Issue #11）
+
+### 目的と動作の流れ
+
+CIはContinuous Integration（継続的インテグレーション）の略で、変更を取り込む際に品質チェックやテストを自動実行する仕組み。Codexや人が行った変更を同じ基準で確認し、mainの安定性を高める。CIが成功しても、未実装のゲーム仕様や手動確認が必要な画面表示まで保証するものではない。
+
+GitHubは.github/workflows/ci.ymlを読み、指定イベントが起きるとUbuntuの実行環境を用意する。コード取得 → Node.js準備 → npm ci → Lint → 整形確認 → 単体テスト → 型検査・本番ビルドの順に実行し、結果とログを保存する。
+
+| 用語 | このプロジェクトでの意味 |
+| --- | --- |
+| ワークフロー | ci.ymlに書いた自動処理全体。表示名はCI |
+| ランナー | コマンドを実行するマシン。GitHub提供のUbuntu 24.04を使用 |
+| ジョブ | 同じランナーで順に実行する処理のまとまり。qualityというIDで、表示名はQuality checks |
+| ステップ | ジョブ内の1つの処理。npm ciなどのコマンドやActionを実行する |
+| Action | 再利用可能な処理。checkoutでコード取得、setup-nodeでNode.js準備とnpmキャッシュを扱う |
+
+### ワークフローの設定と採用理由
+
+| 設定 | 内容・理由 |
+| --- | --- |
+| on.pull_request.branches: [main] | mainを取り込み先とするPRの作成・再オープン・コミット更新で実行。既定のopened / reopened / synchronizeを使用 |
+| on.push.branches: [main] | mainへのpush（PRマージを含む）でも、取り込まれた状態を検証 |
+| workflow_dispatch | Actions画面から手動実行できるようにする |
+| permissions.contents: read | 自動発行されるGITHUB_TOKENに、コード取得に必要な読み取り権限だけを付与 |
+| concurrency | ワークフロー名・イベント・PR番号（PR以外はref）で実行をまとめ、同じPRの古い実行をキャンセル。mainへのpushや手動実行は進行中の処理をキャンセルしない |
+| runs-on: ubuntu-24.04 | GitHubが管理するUbuntuランナーを使用。OSの世代を明示 |
+| timeout-minutes: 10 | ジョブが終了せず実行時間を消費し続けることを防ぐ上限。今後の処理量に応じて見直す |
+| uses: actions/checkout@SHA | v7.0.1のコミットに固定。persist-credentials: falseで後続Git操作の認証情報を残さない |
+| uses: actions/setup-node@SHA | v7.2.0のコミットに固定。.node-versionからNode.jsのバージョンを選ぶ |
+| cache: npm / cache-dependency-path | package-lock.jsonをキーの材料にnpmのダウンロードキャッシュを再利用 |
+| run | パッケージの追加・修正ではなく、ロックファイルに基づくインストールと検査・ビルドを実行 |
+
+checkoutは3d3c42e5aac5ba805825da76410c181273ba90b1、setup-nodeは8fccf151e3ba8038c300f83b40c8fd1e94f9c5ceで固定した。公式リリースのタグとSHA、各ActionのNode.js 24実行環境を確認した。setup-nodeのNode.js 24対応にはrunner v2.327.1以降が必要で、GitHub提供ランナーを前提とする。自前ランナーは今回構築しない。
+
+タグ名だけを指定する場合と比べ、コミットSHAで固定すると同名タグの参照先変更による影響を避けられる。更新時は公式リリース・互換性・タグの実際のSHAを確認し、SHAとコメントのバージョンを一緒に更新する。機密情報や追加のSecretsは不要。PRのコードを検証する通常のpull_requestイベントを使用する。
+
+### チェックの構成：check一括実行との比較
+
+| 方法 | 長所と注意点 |
+| --- | --- |
+| npm run check → npm run build | ローカルと同じ一括コマンドで管理しやすい。ただし型検査が両方に含まれ、現在のtsc設定では実際に二度実行される |
+| 個別ステップ＋型検査を含むbuild（採用） | Lint・整形・テストの失敗箇所をステップ名で把握でき、型検査はbuild内で一度だけ実行できる |
+
+CIではnpm run lint、npm run format:check、npm run test、npm run buildを実行する。buildはnpm run typecheck && vite buildとし、既存のtsc -b → vite buildという処理を維持しながら、型検査コマンドを共用する。最後のTypecheck and buildステップのログで両方の結果を確認できる。checkの追加実行や別のtypecheckステップは設けない。
+
+各コマンドは失敗すると非0で終了し、後続ステップも通常は実行されずジョブが失敗する。型検査に失敗すると&&の後のViteビルドも実行しない。continue-on-errorや失敗を成功扱いする処理は使わない。formatやlint:fixによる自動修正も行わない。
+
+ローカルの完了確認は引き続きDocker内でnpm run checkとnpm run buildを実行する。CIの重複を省くために、ローカルの既存コマンドや確認手順を削除しない。
+
+### Node.js・npm・キャッシュとDockerの関係
+
+.node-versionとDockerfileはいずれもNode.js 24.24.0を指定する。この公式配布版に付属するnpmは11.21.3で、現在のDocker内と、一時的に用意した公式Node.js環境の両方で一致を確認した。CIではsetup-nodeでこのNode.jsを選び、Show tool versionsステップにnode --version / npm --versionを出力して確認する。GitHub上の実際のログとの照合は初回実行時に行う。npmを別途最新版へ更新する処理は追加しない。
+
+npm ciはpackage-lock.jsonに従って依存関係を新しくインストールし、package.jsonとの不一致があれば失敗する。npm installのようにロックファイルを更新せず、開発者間とCIで同じ依存関係を再現するために使用する。
+
+npmキャッシュはダウンロード済みパッケージの再取得を減らすためのもの。node_modulesはキャッシュしないため、キャッシュの有無にかかわらず毎回npm ciを実行する。キャッシュだけでインストールを省略しない。setup-nodeの組み込み機能で足りるため、別のキャッシュ用Actionは追加しない。
+
+現在の検証は静的フロントエンドのNode.jsコマンドだけで完結するため、CIではDockerイメージの構築や開発サーバー起動を省き、Ubuntu上で直接実行する。ローカルではDockerがWindows / WSL2の環境差を減らす役割を持つ。CIはNode.jsとロックファイル、npmスクリプトを共用するが、DockerfileやCompose自体の検証、ブラウザ表示、HMRはCIに含まれない。Docker構成を変更した場合はローカルで対応する確認も行う。
+
+### GitHubでの初回確認と日常の使い方
+
+1. ユーザーの指示に従ってブランチをpushし、mainを対象とするPRを作成する。pushやPR作成はこの作業では行っていない。
+2. PRのChecksまたは[Actions画面](https://github.com/shige7ga/bearlife_64000/actions)を開き、CI → Quality checksの結果を確認する。
+3. Show tool versionsでNode.js 24.24.0 / npm 11.21.3、Install dependenciesでnpm ciの成功、各チェックとbuildの成功を確認する。
+4. PRに追加コミットをpushした場合は新しい実行が始まり、同じPRの古い進行中の実行がキャンセルされることを確認する。
+5. PRが承認された後にmainへマージすると、mainへのpushイベントでもCIが動くことを確認する。マージには別途明示的な指示が必要。
+6. ワークフローがmainに入った後、Actions → CI → Run workflowでブランチを選び、手動実行も確認する。workflow_dispatchの操作にはワークフローがデフォルトブランチに存在することと、適切な権限が必要。
+
+GitHub Actionsの実行を許可する設定はSettings → Actions → Generalで確認する。リポジトリや組織の制限がある場合は公式のcheckout / setup-nodeを実行できるポリシーか確認する。fork由来のPRなどでは実行承認が必要な場合がある。今回、GitHub側の設定変更やSecretsの登録は行っていない。
+
+### CIが失敗したとき
+
+赤い実行からQuality checksを開き、最初に失敗したステップのログを読む。前段が失敗すると後段はスキップされるため、スキップを成功と解釈しない。
+
+| 失敗箇所 | 確認・対応 |
+| --- | --- |
+| Set up Node.js / コード取得 | .node-version、ActionのSHA、GitHubの利用制限・障害を確認 |
+| Install dependencies | Node.js・npmのログ、通信、package.jsonとロックの一致を確認。意図した依存変更ならDocker内でnpm installし、両ファイルの差分を確認 |
+| Lint | 指摘されたファイル・行を修正し、Docker内でnpm run lintを実行 |
+| Check formatting | Docker内でnpm run formatを実行し、差分を確認してnpm run format:checkで再確認 |
+| Run unit tests | 失敗したテストの期待値と実際値を調べる。仕様に照らして実装かテストを修正し、npm run testで確認 |
+| Typecheck and build | typecheckの型エラーかViteのビルドエラーかをログで確認し、該当コード・設定を修正 |
+
+修正後はDocker内でcheckとbuildを実行し、ユーザーの指示でコミット・pushする。同じPRでCIが再実行される。一時的な通信障害などで再実行する場合は、失敗理由を確認したうえでActionsのRe-run jobsを使う。チェックの無効化やエラーの無視で成功扱いにしない。
+
+### ブランチ保護の推奨設定（今回変更なし）
+
+CIワークフローを追加するだけでは、失敗したPRのマージを自動的に禁止できない。必要なら、初回CIの成功後に管理権限のあるユーザーが以下を設定する。今回は設定を変更しない。
+
+1. Settings → Branches → Add classic branch protection ruleを開き、対象ブランチをmainにする。
+2. Require a pull request before mergingとRequire status checks to pass before mergingを有効にする。
+3. 最初のCI実行後に表示されるQuality checksを必須チェックに追加する。GitHub上の実際の表示名を確認する（CI / Quality checksと表示される場合がある）。
+4. 必要に応じてRequire branches to be up to date before mergingを有効にする。main更新後の再検証が必要になるため、開発の進め方に合わせて判断する。
+5. 保存後、対象PRのChecksとマージ条件に必須チェックが表示されることを確認する。
+
+プランや権限、組織ポリシーによって使える設定が異なる場合がある。Required checkの追加は、実際のCI実行でチェック名が登録されてから行う。
+
+### 公式資料
+
+- [GitHub Actionsの概要](https://docs.github.com/ja/actions)
+- [actions/checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1)
+- [actions/setup-node v7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0)
+- [setup-nodeのバージョン指定・npmキャッシュ](https://github.com/actions/setup-node)
+- [同時実行とキャンセル](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+- [手動実行](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+- [ブランチ保護ルール](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
+
+### Issue #11のローカル検証結果（2026-12-12）
+
+- Docker内でnpm run format、npm run check（Lint・整形確認・型検査・2件のテスト）、npm run buildが成功した。
+- Dockerを使わない一時コピーに、チェックサムを照合した公式Node.js 24.24.0を用意した。npm 11.21.3を確認し、ワークフローの全runコマンド（npm ciから各検査・buildまで）が成功した。
+- 一時コピーでサンプルテストの期待値を意図的に変えるとnpm run testが終了コード1となり、失敗を検出した。確認用変更は復元済みで、プロジェクトのテストコードは変更していない。
+- 一時利用のactionlint 1.7.12でワークフローの構文・式の静的検査が成功した。公式配布物のチェックサムを確認し、プロジェクトの依存関係には追加していない。外部のShellCheck / pyflakes連携は使用していない。
+- docker compose config --quiet、開発サーバーのlocalhost:5173へのHTTP 200応答、git diff --check、文書内の相対リンクを確認した。
+- package-lock.json、.node-version、Dockerfile、compose.yml、Vite・ESLint・TypeScriptの設定、アプリとテストのソースは変更していない。ブラウザの再操作・HMR・Dockerイメージの再ビルドは今回未実施（それらの実装・設定は変更していない）。
+- GitHub上のAction自体の起動、キャッシュ復元、PR更新時のキャンセル、main push、手動実行は未確認。commit / push / PR作成を行っていないため、上記の初回確認手順を実施する。ローカル実行の成功をGitHub上の成功として扱わない。
