@@ -2,7 +2,7 @@
 
 ## 現在の状態と担当範囲
 
-Issue #12では、Workers Static Assets向けの設定、Wrangler、公開しないドライランを整備した。Cloudflareへのログイン、GitHub接続、アカウント作成・設定、実際の公開は行っていない。公開URLも未取得。
+Issue #12でWorkers Static Assets向けの設定、Wrangler、公開しないドライランを整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した（Issue #13開始時の報告）。以下は設定の再確認や再構築にも使える手順。
 
 | 項目 | 状態・担当 |
 | --- | --- |
@@ -10,7 +10,8 @@ Issue #12では、Workers Static Assets向けの設定、Wrangler、公開しな
 | Node.js・npmの指定、ロックファイル | リポジトリに実装済み |
 | GitHub Actionsの品質チェック | 既存ワークフローを維持 |
 | Cloudflareの無料プラン、GitHub Appの認可 | ユーザーが管理画面で確認・設定 |
-| Workers Buildsの接続、初回公開、自動デプロイ | ユーザーが以下の手順で実施 |
+| 初回公開 | ユーザーによる実施完了 |
+| Workers Buildsの接続設定とmain更新時の自動デプロイ | 管理画面の設定値と実行ログは未確認 |
 | 独自ドメイン、Workerスクリプト、DB | 今回追加しない |
 
 コミット、push、PR作成、マージはそれぞれユーザーの明示的な指示に従う。この手順書の公開操作はユーザー自身が行うための説明。
@@ -65,7 +66,7 @@ Cloudflareはネットワーク上でWebコンテンツなどを配信するサ�
 
 CloudflareではSKIP_DEPENDENCY_INSTALL=1で標準の依存インストールを省き、ビルドコマンド内で明示的にnpm ciを実行する。二重インストールを避け、package-lock.jsonとpackage.jsonが不一致なら失敗させる。ロックファイルをGitに含め、Cloudflare上で更新しない。WranglerなどはdevDependenciesにあるため、インストール時にNODE_ENV=productionやdev依存を省く設定を追加しない。
 
-ビルドログにNode.jsとnpmの実際の版を出し、初回公開時に上表と照合する。Cloudflare側の自動バージョン選択はまだ実行していないため、設定対応の公式確認と実環境での成功は区別する。
+ビルドログにNode.jsとnpmの実際の版を出し、上表と照合する。初回公開時のログで選択された版は未確認。
 
 ## 公開しないローカル確認
 
@@ -193,4 +194,4 @@ Workerスクリプトがない構成なので、アプリのconsole.logはブラ
 
 ## 未確認事項
 
-実際のGitHub App認可、Cloudflare上のNode.js・npmの選択、Build API token、初回アップロード、公開URL、main更新からの自動デプロイ、ロールバック、無料枠の使用量は未確認。上記の管理画面操作と実公開の確認はユーザーが実施する。
+GitHub Appの認可内容、Cloudflare上のNode.js・npmの選択、Build API token、公開URL、main更新からの自動デプロイ、ロールバック、無料枠の使用量は未確認。必要に応じてユーザーが管理画面とログで確認する。

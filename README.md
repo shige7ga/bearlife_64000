@@ -38,7 +38,7 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | CI | GitHub Actions |
 | 配信 | Cloudflare Workers Static Assets、Workers Builds、Wrangler 4.173.1 |
 
-開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。ESLint・Prettierは導入済みです。Vitestも導入済みです。GitHub ActionsのCIワークフローも追加しました（GitHub上の実行は未確認）。Cloudflare向けの設定とドライランを整備しました。GitHub接続と実際の公開は未実施です。
+開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。ESLint・Prettierは導入済みです。Vitestも導入済みです。GitHub ActionsのCIワークフローも追加しました（GitHub上の実行は未確認）。Cloudflare向けの設定とドライランを整備しました。ユーザーによるCloudflareへの初回デプロイが完了しました。
 
 ## ドキュメント
 
@@ -46,6 +46,9 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Codexが遵守する開発ルール |
 | [docs/requirements.md](docs/requirements.md) | 確定仕様、目標、未確定事項、MVPの対象範囲 |
+| [docs/ecology-research.md](docs/ecology-research.md) | 誕生から死亡までの知見、イベント候補30件、詳細設計で決める事項 |
+| [docs/data-sources.md](docs/data-sources.md) | 出典ID別の論文・公的資料・報道、適用範囲と更新手順 |
+| [docs/regional-research.md](docs/regional-research.md) | 6地方の研究・保護管理、四国の個体群、地域の出来事 |
 | [docs/development.md](docs/development.md) | 開発方針、Git運用、段階的な開発手順、Issue候補 |
 | [docs/deployment.md](docs/deployment.md) | Cloudflareの設定、GitHub接続、初回公開、自動デプロイと復旧手順 |
 
@@ -128,7 +131,7 @@ GitHubが用意するUbuntu上で、.node-versionのNode.jsとnpm ciを使い、
 
 詳しい設定の意味、失敗時の対応、初回確認と任意のブランチ保護設定は[開発方針](docs/development.md)を参照してください。ローカルでは引き続きDocker内のcheckとbuildを実行し、CIではNode.js上で直接同じツールを使います。デプロイは行いません。
 
-## Cloudflareへの公開準備（Issue #12）
+## Cloudflareへの公開（Issue #12）
 
 Workers Static Assetsでdist/を配信し、Workers Buildsでmainの更新をビルド・公開する構成です。Wranglerを開発用依存関係に追加し、wrangler.jsoncにWorker名、静的ファイルの場所、SPA向けの配信設定を記載しました。アプリ用のWorkerスクリプトは追加していません。
 
@@ -144,4 +147,4 @@ deploy:dry-runは既存のdist/を検証するため、先にbuildが必要で�
 
 DockerではNode.js 24.24.0 / npm 11.21.3を使用します。Cloudflareには.node-versionとpackageManager: npm@11.21.3を読み込ませ、標準環境のnpmとの差を避けます。詳細と管理画面に入力する値は[公開手順](docs/deployment.md)を参照してください。
 
-**実装済み**：依存関係、設定ファイル、npmコマンド、公開手順。**ユーザーが行う作業**：Cloudflareへのログイン、GitHub連携、無料プランの確認、初回公開と自動デプロイの確認です。公開URLはまだ取得していません。
+初回公開はユーザーから完了の報告を受けています。公開URL、mainの更新後の自動デプロイ、ロールバックの実行結果は未確認です。

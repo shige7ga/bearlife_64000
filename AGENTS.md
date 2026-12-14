@@ -4,7 +4,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験し、生活や生態を楽しく学べるWebゲームを作る。React・TypeScriptとCodexを活用した開発を学ぶことも目的に含む。
 
-React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。GitHub ActionsのCIワークフローを追加済み（GitHub上の実行は未確認）。Cloudflare Workers Static Assets / Workers Builds向けの設定とWranglerによるドライランを整備済み。Cloudflareへの接続・公開とゲーム機能は未実施。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
+React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。GitHub ActionsのCIワークフローを追加済み（GitHub上の実行は未確認）。Cloudflare Workers Static Assets / Workers Builds向けの設定とWranglerによるドライランを整備済み。Cloudflareへの初回デプロイはユーザーが完了した。ゲーム機能は未実装。Issue #13の[生態とイベント候補](docs/ecology-research.md)、[出典台帳](docs/data-sources.md)、[地域資料](docs/regional-research.md)は詳細設計の参考資料。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 
