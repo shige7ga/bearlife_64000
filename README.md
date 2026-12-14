@@ -48,6 +48,7 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | [docs/requirements.md](docs/requirements.md) | 確定仕様、目標、未確定事項、MVPの対象範囲 |
 | [docs/simulation-rules.md](docs/simulation-rules.md) | Issue #14の詳細案。季節ごとの処理、生活経路、イベント30件、検証方針 |
 | [docs/simulation-parameters.md](docs/simulation-parameters.md) | ゲーム用の暫定値、理由、調整幅、研究値の読み方と承認事項 |
+| [docs/event-data-design.md](docs/event-data-design.md) | Issue #15のデータ設計案。イベント・文章・地域・出典・人生の記録、サンプルと追加手順 |
 | [docs/ecology-research.md](docs/ecology-research.md) | 誕生から死亡までの知見、イベント候補30件、詳細設計で決める事項 |
 | [docs/data-sources.md](docs/data-sources.md) | 出典ID別の論文・公的資料・報道、適用範囲と更新手順 |
 | [docs/regional-research.md](docs/regional-research.md) | 6地方の研究・保護管理、四国の個体群、地域の出来事 |

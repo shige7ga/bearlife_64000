@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した。Issue #13でニホンツキノワグマの生態・研究資料とイベント候補を整理した。Issue #14で人生シミュレーションの詳細案を作成した。ゲーム機能は未実装。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した。Issue #13でニホンツキノワグマの生態・研究資料とイベント候補を整理した。Issue #14で人生シミュレーションの詳細案、Issue #15でイベント・物語・地域差・出典のデータ設計案を作成した。ゲーム機能は未実装。
 
 ## 設計の基本方針
 
@@ -89,7 +89,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
 | 13 | Cloudflare Workers Static Assetsで公開できるようにする | Issue #12で設定と公開しない検証を整備。初回公開はユーザーが完了。自動デプロイの実行結果は未確認 |
 
-[Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)の[ルール案](simulation-rules.md)と[パラメーター案](simulation-parameters.md)は未承認。次の[Issue #15](https://github.com/shige7ga/bearlife_64000/issues/15)では[検証と引き継ぎ](simulation-rules.md#検証と引き継ぎ)を参照し、イベント・物語・地域差・出典のデータ構造を設計する。乱数生成の実装は[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)で扱う。
+[Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)の[ルール案](simulation-rules.md)と[パラメーター案](simulation-parameters.md)は未承認。[Issue #15](https://github.com/shige7ga/bearlife_64000/issues/15)の[データ設計案](event-data-design.md)に、[追加と変更の手順](event-data-design.md#追加と変更の手順)と[検証と引き継ぎ](event-data-design.md#検証と引き継ぎ)をまとめた。次の[Issue #16](https://github.com/shige7ga/bearlife_64000/issues/16)でTypeScriptの型定義、[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)でシード付き乱数の実装に進む。
 
 ## 変更ごとの完了確認
 
