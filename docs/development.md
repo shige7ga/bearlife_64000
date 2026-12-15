@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した。Issue #13でニホンツキノワグマの生態・研究資料とイベント候補を整理した。Issue #14で人生シミュレーションの詳細案、Issue #15でイベント・物語・地域差・出典のデータ設計案を作成した。ゲーム機能は未実装。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した。Issue #13でニホンツキノワグマの生態・研究資料とイベント候補を整理した。Issue #14で人生シミュレーションの詳細案、Issue #15でイベント・物語・地域差・出典のデータ設計案を作成した。Issue #16でゲーム用の型定義と型検査例を追加した。シミュレーション処理とゲーム画面は未実装。
 
 ## 設計の基本方針
 
@@ -89,7 +89,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
 | 13 | Cloudflare Workers Static Assetsで公開できるようにする | Issue #12で設定と公開しない検証を整備。初回公開はユーザーが完了。自動デプロイの実行結果は未確認 |
 
-[Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)の[ルール案](simulation-rules.md)と[パラメーター案](simulation-parameters.md)は未承認。[Issue #15](https://github.com/shige7ga/bearlife_64000/issues/15)の[データ設計案](event-data-design.md)に、[追加と変更の手順](event-data-design.md#追加と変更の手順)と[検証と引き継ぎ](event-data-design.md#検証と引き継ぎ)をまとめた。次の[Issue #16](https://github.com/shige7ga/bearlife_64000/issues/16)でTypeScriptの型定義、[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)でシード付き乱数の実装に進む。
+[Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)の[ルール案](simulation-rules.md)と[パラメーター案](simulation-parameters.md)は未承認。[Issue #15](https://github.com/shige7ga/bearlife_64000/issues/15)の[データ設計案](event-data-design.md)に、[追加と変更の手順](event-data-design.md#追加と変更の手順)と[検証と引き継ぎ](event-data-design.md#検証と引き継ぎ)をまとめた。[Issue #16](https://github.com/shige7ga/bearlife_64000/issues/16)で追加した[型定義と検証範囲](type-definitions.md)を参照し、次の[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)でシードの形式、人生用と演出用の乱数の分離、再現テストを扱う。
 
 ## 変更ごとの完了確認
 
@@ -193,6 +193,8 @@ npm updateはpackage.jsonの範囲内で更新する。メジャー更新は対�
 ### ビルドとTypeScript
 
 npm run buildは既存のnpm run typecheck（tsc -b）を呼んでからvite buildを行い、ホストのdist/に静的ファイルを生成する。tsconfig.app.jsonとtsconfig.node.jsonは公式テンプレートのstrict: trueを維持する。Viteの開発サーバーだけでは型検査は保証されないため、typecheckまたはbuildを実行する。
+
+ゲーム用の型を変更したときは、[型検査例](../src/examples/game-types.typecheck.ts)に正常例と、誤って許可したくない例を加える。`tsconfig.app.json` の `include` は `src` 全体を含むため、`docker compose exec web npm run typecheck` で検査できる。`@ts-expect-error` が未使用になったら、想定した誤りが通るようになった理由を調べる。値の範囲や履歴の不変性は処理の実装時にVitestで検証する。
 
 dist/は静的配信用の成果物で、Gitには含めない。Issue #12でCloudflare向け設定を追加した。設定と確認手順は[デプロイ手順](deployment.md)を参照する。
 
