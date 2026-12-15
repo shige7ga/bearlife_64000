@@ -1,7 +1,7 @@
 import type { Profile } from './bear'
 
-// シードの解釈・乱数の生成方法は Issue #17 で決める。
 export interface RunSpec {
+  /** 32ビット符号なし整数を、先頭の余分な0を付けずに10進表記で残す。 */
   readonly seed: string
   readonly versions: RunVersions
   readonly overrides?: Partial<Profile> & {
@@ -17,6 +17,7 @@ export interface RunVersions {
   readonly parameters: string
   readonly events: string
   readonly regions: string
+  /** 生成時の RANDOM_VERSION。再現時は同じ版の乱数処理を使う。 */
   readonly random: string
   readonly stories: string
   readonly sceneSelection: string
