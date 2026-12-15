@@ -516,7 +516,8 @@ src/
   data/
     events.ts     イベントと経路
     stories.ts    描写・セリフ
-    parameters.ts P番号と値
+    initialProfile.ts  出生時の試作用設定
+    parameters.ts      P番号と値（今後の配置案）
     regions.ts    地域・施設・方針
     evidence.ts   B番号と主張
     sources.ts    S番号と書誌情報
@@ -526,7 +527,7 @@ src/
   examples/       単体テスト例と型検査例
 ```
 
-将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)とそのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
+将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)、[初期プロフィール生成](initial-profile.md)とそれぞれのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
 
 ## 追加と変更の手順
 

@@ -1,6 +1,6 @@
 # シード付き乱数と共通の抽選
 
-[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)で[乱数生成と抽選関数](../src/simulation/random.ts)を実装した。新しい人生ではシードを一つ生成する。再現するときは、記録したシードから生成器を作り直す。ここで再現できるのは乱数列と各抽選の結果まで。人生の生成や記録の保存、画面への組み込みは今後実装する。
+[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)で[乱数生成と抽選関数](../src/simulation/random.ts)を実装した。新しい人生ではシードを一つ生成する。再現するときは、記録したシードから生成器を作り直す。[初期プロフィール生成](initial-profile.md)でもこの仕組みを使用する。人生全体の生成や記録の保存、画面への組み込みは今後実装する。
 
 ## 使用例
 
@@ -54,7 +54,7 @@ console.log(decimal, integer, passed, text, choice?.key) // 0.12848330102860928 
 ## 次の実装で守ること
 
 1. 開始時に `RunSpec.seed` と `RunVersions.random` に使用したシードと版を残す。再現時は対応する版を確認し、生成器を一組だけ作る。Reactの再描画や画面の送り戻しで生成器を作り直したり、抽選したりしない。
-2. [Issue #18](https://github.com/shige7ga/bearlife_64000/issues/18) ではプロフィール生成処理に `life` を渡す。[初期抽選の順序案](simulation-rules.md#再現性)は性別、同腹数、里との距離、事業区域。指定済みの項目には乱数を使わない。たとえ結果が同じでも、指定した場合と抽選した場合で後の列の位置が変わり得る。
+2. [Issue #18](https://github.com/shige7ga/bearlife_64000/issues/18) では `startLife` が一組の生成器を作り、`createInitialProfile` に `life` を渡す。以降の処理は返された `random.life` を使う。[初期抽選の順序案](simulation-rules.md#再現性)は性別、同腹数、里との距離、事業区域。指定済みの項目には乱数を使わない。たとえ結果が同じでも、指定した場合と抽選した場合で後の列の位置が変わり得る。
 3. [イベントの選び方](simulation-rules.md#イベントの選び方)に従い、条件外の除外、E番号の数値順への並べ替え、「静かな季節」の追加、結果候補の順序管理は呼び出し元が行う。実イベントがなければ乱数を消費しない。必須の設定データが欠けている場合は、呼び出し元で不備を報告する。
 4. 記録が確定したら、文章の組や象徴場面の選択に `presentation` を使う。共通処理は現在時刻、ブラウザの状態、`Math.random()` を参照しない。
 

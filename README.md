@@ -2,7 +2,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験する、ログイン不要の人生観察型Webゲームです。科学的知見、ランダム性、創作ストーリーを組み合わせ、楽しみながらクマの生活や生態を学べることを目指します。
 
-React・TypeScript・Viteの公式テンプレートをベースに、Docker Composeで動かす開発環境を用意しました。ゲーム用の型、シード付き乱数と共通の抽選処理を実装しました。プロフィール生成や季節の進行、ゲーム画面は今後実装します。以下のMVP概要は開発予定を示します。
+React・TypeScript・Viteの公式テンプレートをベースに、Docker Composeで動かす開発環境を用意しました。ゲーム用の型、シード付き乱数と共通の抽選処理を実装しました。試作用の設定を指定すると、出生プロフィール・初期状態・森を生成できます。季節の進行やゲーム画面は今後実装します。以下のMVP概要は開発予定を示します。
 
 ## 目的
 
@@ -51,6 +51,7 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | [docs/event-data-design.md](docs/event-data-design.md) | Issue #15のデータ設計案。イベント・文章・地域・出典・人生の記録、サンプルと追加手順 |
 | [docs/type-definitions.md](docs/type-definitions.md) | Issue #16で追加した型の役割、参照関係、書き方と検証範囲 |
 | [docs/random.md](docs/random.md) | Issue #17のシード形式、人生用・演出用の乱数、抽選関数の使い方と再現テスト |
+| [docs/initial-profile.md](docs/initial-profile.md) | Issue #18の初期プロフィール生成、試作用設定、固定シードの例とテスト |
 | [docs/ecology-research.md](docs/ecology-research.md) | 誕生から死亡までの知見、イベント候補30件、詳細設計で決める事項 |
 | [docs/data-sources.md](docs/data-sources.md) | 出典ID別の論文・公的資料・報道、適用範囲と更新手順 |
 | [docs/regional-research.md](docs/regional-research.md) | 6地方の研究・保護管理、四国の個体群、地域の出来事 |
