@@ -71,10 +71,14 @@ export function randomInt(random: Random, min: number, max: number): number {
   return min + Math.floor(draw(random) * size)
 }
 
-export function chance(random: Random, probability: number): boolean {
+export function validateProbability(probability: number): void {
   if (!Number.isFinite(probability) || probability < 0 || probability > 1) {
     throw new RangeError('確率は0以上1以下で指定してください')
   }
+}
+
+export function chance(random: Random, probability: number): boolean {
+  validateProbability(probability)
   if (probability === 0) return false
   if (probability === 1) return true
   return draw(random) < probability
@@ -85,11 +89,8 @@ export function pick<T>(random: Random, items: readonly T[]): T | undefined {
   return items[randomInt(random, 0, items.length - 1)]
 }
 
-/** 呼び出し元が決めた順で選び、候補そのものを返す。 */
-export function pickWeighted<T extends { readonly weight: number }>(
-  random: Random,
-  items: readonly T[],
-): T | undefined {
+/** 抽選前に設定全体を検査するときも、抽選時と同じ基準を使う。 */
+export function summarizeWeights<T extends { readonly weight: number }>(items: readonly T[]) {
   let total = 0
   let positiveCount = 0
   let lastPositive: T | undefined
@@ -105,6 +106,15 @@ export function pickWeighted<T extends { readonly weight: number }>(
     lastPositive = item
   }
   if (!Number.isFinite(total)) throw new RangeError('重みの合計が大きすぎます')
+  return { total, positiveCount, lastPositive }
+}
+
+/** 呼び出し元が決めた順で選び、候補そのものを返す。 */
+export function pickWeighted<T extends { readonly weight: number }>(
+  random: Random,
+  items: readonly T[],
+): T | undefined {
+  const { total, positiveCount, lastPositive } = summarizeWeights(items)
   if (positiveCount < 2) return lastPositive
 
   // 乱数に合計を掛けると、境界ちょうどの値が丸めで手前にずれる場合がある。
