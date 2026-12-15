@@ -65,7 +65,7 @@ flowchart TD
 
 | データ | 必須項目・任意項目と型候補 | 読み方 |
 | --- | --- | --- |
-| RunSpec（開始条件） | `seed` 不透明な文字列候補、`versions` 版の組、`overrides?` 指定した初期条件 | シードの保管先は一つ。プロフィール画面もここから読む。未指定と明示指定を区別 |
+| RunSpec（開始条件） | `seed` 32ビット符号なし整数の10進文字列、`versions` 版の組、`overrides?` 指定した初期条件 | シードの保管先は一つ。プロフィール画面もここから読む。未指定と明示指定を区別 |
 | Profile（誕生時） | `sex` 列挙、`birthForestId` 森ID、`litterSize` 正の整数 | 出生地域は出生した森の地域ID、きょうだい数は同腹数から自分を引いた値。出産時の一腹と混ぜない |
 | BearState（進行中） | `t` 経過季節数、`nutrition`・`health` 整数、`location` 所在、`mother` 母子関係、`settlement` 定着、`reproduction` 繁殖、`moveNext?` 次季の移動先 | 点数の上限・下限はP06。完了後は更新を受け付けない |
 | 所在 | `kind` は野生・保護・園。野生は `forestId`、保護は `facilityId, enteredAt, returnForestId`、園は `facilityId, enteredAt` | 今いる場所から現在地域を引く。保護開始季と入園初季を識別。捕獲中は同季の経過記録だけに許す一時状態で、捕獲理由と元の森を保持。次季へ持ち越さない |
@@ -526,7 +526,7 @@ src/
   examples/       単体テスト例と型検査例
 ```
 
-将来の配置を含む例。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
+将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)とそのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
 
 ## 追加と変更の手順
 
@@ -553,5 +553,5 @@ src/
 | 再現性 | 同一入力・版なら全履歴が一致。定義のファイル順を変えても結果は同じ。文章だけを追加しても人生の履歴は同じ |
 
 - [Issue #16](https://github.com/shige7ga/bearlife_64000/issues/16)で[型定義と検査例](type-definitions.md)を追加した。任意経路だけに重みを必須とし、上限終了に死因を持たせないなど、種類に応じて持てる項目を絞った。
-- [Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17) ではシードの形式、初期条件を指定した場合の乱数消費、人生用・演出用の分け方、アルゴリズムの版と再現テストを決める。
+- [Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)で[乱数と抽選](random.md)を実装した。固定済みの初期条件は抽選を省き、指定の有無を含めて再現する。候補の絞り込み・並べ替えは各呼び出し元で行う。
 - **判断を残すもの**はIssue #14の未承認の仕様と数値、データ形式・命名案の正式採用、地域別の運用や時期を照合する基準、旧版の保管と途中保存の範囲。全イベントの実データ、文章一式、地域台帳の拡充は今回の対象外。
