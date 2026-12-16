@@ -19,7 +19,7 @@ export function eventNumber(id: string): number {
 export function readParameter(
   parameters: EventParameters,
   ref: ParameterRef,
-  kind: '重み' | '倍率' | '閾値' | '数量',
+  kind: '重み' | '倍率' | '閾値' | '数量' | '点数',
   unit: string,
 ): number {
   const entry = parameters.entries[ref]
@@ -32,8 +32,8 @@ export function readParameter(
   else throw new Error(`使用できる設定値がありません: ${ref}`)
   if (
     !Number.isFinite(value) ||
-    value < 0 ||
-    ((kind === '数量' || kind === '閾値') && !Number.isSafeInteger(value))
+    (kind !== '点数' && value < 0) ||
+    (kind !== '重み' && kind !== '倍率' && !Number.isSafeInteger(value))
   ) {
     throw new RangeError(`設定値が不正です: ${ref}`)
   }

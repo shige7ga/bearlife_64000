@@ -1,6 +1,6 @@
 # 人生シミュレーションの詳細ルール案
 
-[Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)で提案するMVPの仕様。**確定しているのは[要件定義](requirements.md)の要件、以下の詳細はユーザー承認前の暫定案**。P番号は[パラメーター表](simulation-parameters.md)を指す。出生時の処理は[試作用の設定で実装](initial-profile.md)した。[1季節の進行と時間の判定](time.md)も実装済み。[任意イベント抽選](event-lottery.md)を5件で試作した。季節ごとの状態更新とイベントの実行は未実装。
+[Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)で提案するMVPの仕様。**確定しているのは[要件定義](requirements.md)の要件、以下の詳細はユーザー承認前の暫定案**。P番号は[パラメーター表](simulation-parameters.md)を指す。出生時の処理は[試作用の設定で実装](initial-profile.md)した。[1季節の進行と時間の判定](time.md)も実装済み。[任意イベント抽選](event-lottery.md)を5件で試作した。[季節とイベントによる栄養・健康の更新](bear-condition.md)を実装した。イベント内の結果選択や人生全体の進行は未実装。
 
 プレイヤーはニホンツキノワグマ一頭の一生を見届ける。例えば、同じ森に生まれても、ある秋には木の実を蓄え、別の秋には実を探して尾根を越える。どちらの経験も冬の体調につながる。人との接点は分岐の一つに絞り、長寿・繁殖・人気に点数や勝敗を付けない。
 

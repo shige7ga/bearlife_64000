@@ -2,6 +2,7 @@ import type { EventParameters } from '../data/eventParameters'
 import type { EventId, RouteKey } from '../types/common'
 import type { EventDefinition, EventRoute } from '../types/event'
 import type { SeasonRecord } from '../types/record'
+import { isConditionDepleted } from './bearCondition'
 import { createEventContext, evaluateAny } from './eventConditions'
 import type { EventContext, EventInput } from './eventConditions'
 import { repeatExclusion } from './eventHistory'
@@ -45,7 +46,7 @@ function slotExclusion(context: EventContext, events: readonly EventDefinition[]
   const { state, activity } = input
   if (input.status === '終了') return '人生終了'
   if (time.isBirth) return '誕生した冬'
-  if (state.health <= 0 || state.nutrition <= 0) return '栄養または健康の枯渇'
+  if (isConditionDepleted(state)) return '栄養または健康の枯渇'
   if (state.location.kind === '保護') return '保護中'
   if (zooSeasons === 0) return '入園初季'
   if (state.location.kind === '野生') {
