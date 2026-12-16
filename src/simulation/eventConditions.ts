@@ -1,8 +1,5 @@
 import type { EventParameters } from '../data/eventParameters'
-import type { GrowthConfig } from '../data/growth'
-import type { BearState, Profile } from '../types/bear'
 import type { Activity } from '../types/common'
-import type { AnnualEnvironment, Facility, Forest, ForestAttractants } from '../types/environment'
 import type {
   ConditionResult,
   EventCondition,
@@ -13,19 +10,14 @@ import type { LifeRecord } from '../types/record'
 import { isReturnVisit, pastEvents } from './eventHistory'
 import type { History, RepeatContext } from './eventHistory'
 import { eventNumber, readParameter, resolveRange } from './eventValues'
-import { getTimeInfo, matchesTimeFields } from './time'
+import { getSeasonContext } from './seasonContext'
+import type { SeasonInput } from './seasonContext'
+import { matchesTimeFields } from './time'
 
-export interface EventInput {
-  readonly profile: Profile
-  readonly state: BearState
-  readonly growth: GrowthConfig
+export interface EventInput extends SeasonInput {
   readonly status: LifeRecord['status']
   readonly optionalSlotUsed: boolean
   readonly activity?: Activity
-  readonly forest?: Forest
-  readonly facility?: Facility
-  readonly annual?: AnnualEnvironment
-  readonly attractants?: ForestAttractants
   readonly history?: History
   /** 今季の判定位置。この順番以降の履歴はまだ起きていない。 */
   readonly order: number
@@ -33,47 +25,17 @@ export interface EventInput {
   readonly repeatEligibility?: RepeatContext['repeatEligibility']
 }
 
-// 同じ判定中は同じ現在地・年度・履歴を参照する。出生した森への置き換えは行わない。
 export function createEventContext(input: EventInput, parameters: EventParameters) {
-  const { state, profile, growth, annual, attractants } = input
-  const { t, location } = state
-  const time = getTimeInfo(t, profile.sex, growth)
+  const { t } = input.state
   const past = pastEvents(input.history, t, input.order)
-  const forest =
-    location.kind === '野生' && location.forestId === input.forest?.id ? input.forest : undefined
-  const facility =
-    location.kind !== '野生' &&
-    location.facilityId === input.facility?.id &&
-    input.facility.kind === (location.kind === '園' ? '園' : '保護先')
-      ? input.facility
-      : undefined
-  const regionId = forest?.regionId ?? facility?.regionId
-  const zooSeasons = location.kind === '園' ? t - location.enteredAt : undefined
-  if (
-    location.kind === '園' &&
-    (!Number.isSafeInteger(location.enteredAt) || location.enteredAt < 0 || location.enteredAt > t)
-  ) {
-    throw new RangeError('入園時点が不正です')
-  }
   return {
+    ...getSeasonContext(input),
     input,
     parameters,
-    time,
     t,
     past,
     returnVisit: isReturnVisit(past, t),
-    regionId,
-    forest,
-    zooSeasons,
     repeatEligibility: input.repeatEligibility,
-    annual:
-      annual && annual.regionId === regionId && annual.springT === time.springT
-        ? annual
-        : undefined,
-    hasAttractant:
-      attractants && attractants.forestId === forest?.id && attractants.springT === time.springT
-        ? attractants.hasAttractant
-        : undefined,
   }
 }
 

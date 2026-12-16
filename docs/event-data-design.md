@@ -146,7 +146,9 @@ flowchart TD
 | --- | --- |
 | `P21.E09`、`P22.E26`、`P23.E27` | P21〜P23の基礎重みをE番号で引く。E31やE28もこの規則で指定 |
 | `P22.poorMastFactor` | 凶作の秋のE20・E25だけに掛ける倍率 |
+| `P17.forageBelow`、`P17.forageGain` | 採食の追加点を得る栄養の上限（未満）と加点量 |
 | `P17.search`、`P17.alternativeGain`、`P17.exploreGain` | 代替食と遠出の順序付きの比、それぞれの栄養変化量 |
+| `P18.injury`、`P18.healthLoss`、`P18.lowReserveBelow` | 事故と傷病の順序付きの比、健康の変化量、越冬前の蓄え不足の境界（未満） |
 | `P23.displayAfter` | 園で丸何季節過ごすと展示の対象になるか |
 | `P28.captureChance`、`P30.disposition` | 出没後の捕獲判定に使う確率、捕獲後に許される処遇の相対重み |
 
@@ -515,7 +517,8 @@ src/
   simulation/     時間、抽選、状態更新、終了、記録、表示用の選択処理
   data/
     events.ts     イベントと経路（5件で試作）
-    eventParameters.ts  任意枠の試作用設定
+    eventParameters.ts  任意枠・点数効果の試作用設定
+    bearCondition.ts    季節・生活環境別の試作用設定
     stories.ts    描写・セリフ
     initialProfile.ts  出生時の試作用設定
     growth.ts          成長段階の試作用設定
@@ -529,7 +532,7 @@ src/
   examples/       単体テスト例と型検査例
 ```
 
-将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)、[初期プロフィール生成](initial-profile.md)、[時間管理](time.md)、[任意イベントの抽選](event-lottery.md)とそれぞれのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
+将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)、[初期プロフィール生成](initial-profile.md)、[時間管理](time.md)、[任意イベントの抽選](event-lottery.md)、[栄養・健康の更新](bear-condition.md)とそれぞれのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
 
 ## 追加と変更の手順
 
