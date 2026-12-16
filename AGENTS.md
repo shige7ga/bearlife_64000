@@ -4,7 +4,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験し、生活や生態を楽しく学べるWebゲームを作る。React・TypeScriptとCodexを活用した開発を学ぶことも目的に含む。
 
-React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。GitHub ActionsのCIワークフローを追加済み（GitHub上の実行は未確認）。Cloudflare Workers Static Assets / Workers Builds向けの設定とWranglerによるドライランを整備済み。Cloudflareへの初回デプロイはユーザーが完了した。[乱数と抽選](docs/random.md)、[初期プロフィール生成](docs/initial-profile.md)、[年齢・季節・成長段階の判定と1季節の進行](docs/time.md)を実装済み。出生・成長の設定値は試作用の暫定案。季節ごとの状態更新、イベント処理、ゲーム画面は未実装。Issue #13の[生態とイベント候補](docs/ecology-research.md)、[出典台帳](docs/data-sources.md)、[地域資料](docs/regional-research.md)は詳細設計の参考資料。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
+React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。GitHub ActionsのCIワークフローを追加済み（GitHub上の実行は未確認）。Cloudflare Workers Static Assets / Workers Builds向けの設定とWranglerによるドライランを整備済み。Cloudflareへの初回デプロイはユーザーが完了した。[乱数と抽選](docs/random.md)、[初期プロフィール生成](docs/initial-profile.md)、[年齢・季節・成長段階の判定と1季節の進行](docs/time.md)を実装済み。[任意イベントの条件判定と抽選](docs/event-lottery.md)は5件で試作済み。出生・成長・抽選の設定値は暫定案。季節ごとの状態更新、イベントの効果の実行、ゲーム画面は未実装。Issue #13の[生態とイベント候補](docs/ecology-research.md)、[出典台帳](docs/data-sources.md)、[地域資料](docs/regional-research.md)は詳細設計の参考資料。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 
