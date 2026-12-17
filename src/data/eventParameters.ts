@@ -1,13 +1,18 @@
-import type { ParameterRef } from '../types/common'
-import type { ParameterEntry } from '../types/parameter'
+import type { NonEmptyList, ParameterRef } from '../types/common'
+import type { ParameterEntry, WeightedOption } from '../types/parameter'
 
-// 台帳から抽選・状態更新に使う数値を選ぶ。未確定・目標の行には実行値を持たせない。
-type Setting = Pick<ParameterEntry, 'kind' | 'unit'> &
-  (
-    | { readonly status: '確定'; readonly value: number }
-    | { readonly status: '暫定'; readonly candidate: number }
-    | { readonly status: '未確定' | '目標' }
-  )
+// 台帳から抽選・状態更新に使う値を選ぶ。未確定・目標の行には実行値を持たせない。
+type Decision<T> =
+  | { readonly status: '確定'; readonly value: T }
+  | { readonly status: '暫定'; readonly candidate: T }
+  | { readonly status: '未確定' | '目標' }
+
+type Numeric = Exclude<ParameterEntry, { kind: '順序付き選択肢' | '設定' }>
+type Setting =
+  | (Pick<Numeric, 'kind' | 'unit'> & Decision<number>)
+  | ({ readonly kind: '順序付き選択肢'; readonly unit: '相対値' } & Decision<
+      NonEmptyList<WeightedOption>
+    >)
 
 export interface EventParameters {
   readonly useTrial: boolean
@@ -24,8 +29,26 @@ export const trialEventParameters: EventParameters = {
     'P05.threeCubs': { kind: '重み', unit: '相対値', status: '暫定', candidate: 5 },
     'P17.forageBelow': { kind: '閾値', unit: '点', status: '暫定', candidate: 70 },
     'P17.forageGain': { kind: '点数', unit: '点', status: '暫定', candidate: 4 },
+    'P17.search': {
+      kind: '順序付き選択肢',
+      unit: '相対値',
+      status: '暫定',
+      candidate: [
+        { key: 'alternative', weight: 1 },
+        { key: 'explore', weight: 1 },
+      ],
+    },
     'P17.alternativeGain': { kind: '点数', unit: '点', status: '暫定', candidate: 6 },
     'P17.exploreGain': { kind: '点数', unit: '点', status: '暫定', candidate: 0 },
+    'P18.injury': {
+      kind: '順序付き選択肢',
+      unit: '相対値',
+      status: '暫定',
+      candidate: [
+        { key: 'accident', weight: 1 },
+        { key: 'illness', weight: 1 },
+      ],
+    },
     'P18.healthLoss': { kind: '点数', unit: '点', status: '暫定', candidate: -24 },
     'P18.lowReserveBelow': { kind: '閾値', unit: '点', status: '暫定', candidate: 50 },
     'P20.excludeSeasons': { kind: '数量', unit: '季節', status: '暫定', candidate: 1 },

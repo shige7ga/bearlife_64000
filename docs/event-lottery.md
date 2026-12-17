@@ -1,6 +1,6 @@
 # 条件付きイベント抽選
 
-[Issue #20](https://github.com/shige7ga/bearlife_64000/issues/20)では、今季の任意枠でイベントと経路を最大1件選ぶところまでを実装した。結果の抽選、効果の適用、履歴の追加、時間の更新は行わない。判断材料は[進行ルール案](simulation-rules.md#イベントの選び方)、[データ設計案](event-data-design.md#発生条件と抽選)、[パラメーター案](simulation-parameters.md#イベントと家族)を参照する。
+[Issue #20](https://github.com/shige7ga/bearlife_64000/issues/20)で実装した `drawOptionalEvent` は今季の任意枠でイベントと経路を最大1件選ぶ。結果の抽選、効果の適用、履歴の追加、時間の更新は[人生の進行](life-simulation.md)で別の関数に引き継ぐ。判断材料は[進行ルール案](simulation-rules.md#イベントの選び方)、[データ設計案](event-data-design.md#発生条件と抽選)、[パラメーター案](simulation-parameters.md#イベントと家族)を参照する。
 
 ## 凶作の秋を試す
 
@@ -134,6 +134,6 @@ docker compose exec web npm run build
 
 ## 再現性と次の処理
 
-イベント定義と設定を渡す**データ駆動設計**で、抽選の手順を共通化する。乱数生成器を外から渡す**依存性の注入**により、通常は出生から続く人生用乱数、テストでは境界を指定する関数を使える。演出用乱数や現在時刻は使わない。同じシードに加え、抽選までの消費順、状態、履歴、環境、有効ID、設定、処理とデータの版を揃える。版をまたぐ一致や人生全体の再現は未検証。採用時に `RunVersions.events` とパラメーター等の版を更新する。
+イベント定義と設定を渡す**データ駆動設計**で、抽選の手順を共通化する。乱数生成器を外から渡す**依存性の注入**により、通常は出生から続く人生用乱数、テストでは境界を指定する関数を使える。演出用乱数や現在時刻は使わない。同じシードに加え、抽選までの消費順、状態、履歴、環境、有効ID、設定、処理とデータの版を揃える。試作のイベント版は `wild-events-v1`。定義や有効IDを変えたら[人生全体の設定](../src/data/lifeSimulation.ts)の `eventVersion` を更新する。版をまたいだ一致は保証しない。
 
-[Issue #21の栄養・健康の更新](bear-condition.md)で返された `state` を条件判定と重みの補正に使う。固定結果または選択済みの結果の `effects` を `applyConditionEffects` に渡すと、P17・P18の点数を反映できる。採食時の栄養条件は追加点の判定に使う。E14の抽選後は[繁殖処理](reproduction.md)の `resolveEncounter` で交尾の判定と記録を行う。E09の代替食・遠出やE32の事故・傷病を選ぶ抽選、死亡判定、人生全体の進行は未実装。
+[栄養・健康の更新](bear-condition.md)で返された `state` を条件判定と重みの補正に使う。抽選後は [`resolveOptionalEvent`](../src/simulation/eventResolution.ts) が固定結果をそのまま使い、E09の代替食・遠出とE32の事故・傷病は結果の重みで一つを選ぶ。選ばれた効果だけを定義順に適用し、結果を記録する。E14は[繁殖処理](reproduction.md)の `resolveEncounter` に交尾の判定と記録を任せる。[生存・死亡判定](survival.md)では今季のE32の結果を死因の分類に使う。

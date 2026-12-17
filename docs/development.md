@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した。Issue #13でニホンツキノワグマの生態・研究資料とイベント候補を整理した。Issue #14で人生シミュレーションの詳細案、Issue #15でイベント・物語・地域差・出典のデータ設計案を作成した。Issue #16でゲーム用の型定義と型検査例を追加した。Issue #17でシード付き乱数と共通の抽選処理を実装した。Issue #18で試作用の設定を引数に取る[初期プロフィール生成](initial-profile.md)を実装した。Issue #19で[年齢・季節の経過処理](time.md)を実装した。Issue #20で[条件付きイベント抽選](event-lottery.md)を試作した。Issue #21で[季節とイベントによる栄養・健康の更新](bear-condition.md)を実装した。Issue #22で[繁殖・出産・子育てと経過の記録](reproduction.md)を実装した。人生全体の進行・ゲーム画面は今後の作業。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した。Issue #13でニホンツキノワグマの生態・研究資料とイベント候補を整理した。Issue #14で人生シミュレーションの詳細案、Issue #15でイベント・物語・地域差・出典のデータ設計案を作成した。Issue #16でゲーム用の型定義と型検査例を追加した。Issue #17でシード付き乱数と共通の抽選処理を実装した。Issue #18で試作用の設定を引数に取る[初期プロフィール生成](initial-profile.md)を実装した。Issue #19で[年齢・季節の経過処理](time.md)を実装した。Issue #20で[条件付きイベント抽選](event-lottery.md)を試作した。Issue #21で[季節とイベントによる栄養・健康の更新](bear-condition.md)を実装した。Issue #22で[繁殖・出産・子育てと経過の記録](reproduction.md)を実装した。Issue #23で[一生の生成と記録](life-simulation.md)と[生存・死亡判定](survival.md)を統合した。画面は表示サンプルの段階。
 
 ## 設計の基本方針
 
@@ -35,7 +35,7 @@
 
 乱数を使う処理は [Random 型の関数](random.md)を引数で受け取る。開始時にシードと乱数方式の版を記録し、人生用と演出用の生成器を一組作る。固定された初期条件は抽選を省く。呼び出し順は[再現性の案](simulation-rules.md#再現性)に従う。乱数の消費回数や順序を変えるときは再現テストと該当する版を見直す。シード入力画面と保存方法は未確定。
 
-ゲームロジックはVitestで検証する。設計決定後、次の観点を具体化する。
+ゲームロジックはVitestで検証する。`docker compose exec web npm run test -- src/simulation/lifeSimulation.test.ts src/simulation/season.test.ts` で[季節と一生の統合テスト](life-simulation.md#テストと試験結果)を実行できる。イベントや設定を変更したら次の観点も確認する。
 
 - 同じシードと同じ前提で、同じ初期条件・イベント・最終結果が得られること。
 - 年齢・性別・季節・環境・経験による抽選条件が守られること。
@@ -89,7 +89,9 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 | 12 | イベントを30種類程度へ拡充し、体験を調整する | 指定の生活経路を表現し、根拠確認、再現性、1〜5分程度の目標を検証する。6〜11に依存 |
 | 13 | Cloudflare Workers Static Assetsで公開できるようにする | Issue #12で設定と公開しない検証を整備。初回公開はユーザーが完了。自動デプロイの実行結果は未確認 |
 
-[Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)の[ルール案](simulation-rules.md)と[パラメーター案](simulation-parameters.md)は未承認。[Issue #15](https://github.com/shige7ga/bearlife_64000/issues/15)の[データ設計案](event-data-design.md)に、[追加と変更の手順](event-data-design.md#追加と変更の手順)と[検証と引き継ぎ](event-data-design.md#検証と引き継ぎ)をまとめた。[Issue #16](https://github.com/shige7ga/bearlife_64000/issues/16)の[型定義](type-definitions.md)と[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)の[乱数・抽選処理](random.md)を使い、[Issue #18](https://github.com/shige7ga/bearlife_64000/issues/18)で出生時の情報を生成できるようにした。[Issue #19](https://github.com/shige7ga/bearlife_64000/issues/19)ではその `BearState.t` と性別、試作用の成長設定から時間情報を取得する。[Issue #20](https://github.com/shige7ga/bearlife_64000/issues/20)で時間情報を使い、条件に合うイベントと経路を選べるようにした。[Issue #21](https://github.com/shige7ga/bearlife_64000/issues/21)で季節更新後の `BearState` を抽選に渡し、決まった結果の点数を反映できるようにした。[Issue #22](https://github.com/shige7ga/bearlife_64000/issues/22)では節目・冬の更新後・夏の出会い後・秋末に呼ぶ繁殖処理を追加した。次の[Issue #23](https://github.com/shige7ga/bearlife_64000/issues/23)で生存・死亡判定と人生全体の進行に接続する。
+[Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)の[ルール案](simulation-rules.md)と[パラメーター案](simulation-parameters.md)は未承認。[Issue #15](https://github.com/shige7ga/bearlife_64000/issues/15)の[データ設計案](event-data-design.md)に、[追加と変更の手順](event-data-design.md#追加と変更の手順)と[検証と引き継ぎ](event-data-design.md#検証と引き継ぎ)をまとめた。[Issue #16](https://github.com/shige7ga/bearlife_64000/issues/16)の[型定義](type-definitions.md)と[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)の[乱数・抽選処理](random.md)を使い、[Issue #18](https://github.com/shige7ga/bearlife_64000/issues/18)で出生時の情報を生成できるようにした。[Issue #19](https://github.com/shige7ga/bearlife_64000/issues/19)ではその `BearState.t` と性別、試作用の成長設定から時間情報を取得する。[Issue #20](https://github.com/shige7ga/bearlife_64000/issues/20)で時間情報を使い、条件に合うイベントと経路を選べるようにした。[Issue #21](https://github.com/shige7ga/bearlife_64000/issues/21)で季節更新後の `BearState` を抽選に渡し、決まった結果の点数を反映できるようにした。[Issue #22](https://github.com/shige7ga/bearlife_64000/issues/22)では節目・冬の更新後・夏の出会い後・秋末に呼ぶ繁殖処理を追加した。
+
+[Issue #23](https://github.com/shige7ga/bearlife_64000/issues/23)で一生を生成する処理を統合した。[Issue #24](https://github.com/shige7ga/bearlife_64000/issues/24)の開始操作で `simulateLife` を一度呼び、プロフィールと一生の記録を保持する。[Issue #25](https://github.com/shige7ga/bearlife_64000/issues/25)では同じ記録から季節や出来事を表示する。
 
 ## 変更ごとの完了確認
 
@@ -331,7 +333,7 @@ ReactではclassNameにクラス名を書く。小さなクラスを組み合わ
 
 ### サンプルと確認方法
 
-localhost:5173に表示するのは、クマ人生をイメージした表示確認用サンプル。ボタンは創作テキストを切り替えるだけで、時間進行や抽選は実装していない。絵文字は仮の表示で、MVP用ドット絵の制作は別作業とする。科学的数値や確率は追加していない。
+localhost:5173に表示するのは、クマ人生をイメージした表示確認用サンプル。ボタンは創作テキストを切り替えるだけで、シミュレーションには接続していない。絵文字は仮の表示で、MVP用ドット絵の制作は別作業とする。科学的数値や確率は追加していない。
 
 src/App.css、ロゴ用スタイル、未使用のReact / Viteロゴを削除した。index.htmlの言語をjaにし、タイトルをサンプルに合わせた。
 

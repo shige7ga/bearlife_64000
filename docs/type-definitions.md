@@ -61,4 +61,4 @@ export const routes = [
 | データ読み込み・実行時とVitest | 正確な採番形式、ID・キーの重複や参照先、数値の単位・上下限、出生頭数と生存頭数、状態とイベントの整合、後続の循環、過去の記録が変わらないこと |
 | 資料レビュー | 調査地域・期間・分母の妥当性、各主張の根拠区分、創作と解説の区別 |
 
-[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)の[乱数と抽選](random.md)では `RunSpec.seed` に32ビット符号なし整数の10進文字列を、`RunVersions.random` に `RANDOM_VERSION` を記録する想定。[初期プロフィール生成](initial-profile.md)では `RunSpec` の指定条件を確認し、`Profile`・`BearState`・`Forest` を別々に生成する。固定入力で出生結果と乱数の続きまで検証した。人生全体の再現テストは生成処理の実装後に行う。異なる版での再現性は未保証。
+[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)の[乱数と抽選](random.md)では `RunSpec.seed` に32ビット符号なし整数の10進文字列を、`RunVersions.random` に `RANDOM_VERSION` を記録する。[初期プロフィール生成](initial-profile.md)では `RunSpec` の指定条件を確認し、`Profile`・`BearState`・`Forest` を別々に生成する。固定入力で出生結果と乱数の続きまで検証した。[一生の生成](life-simulation.md)では、`RunSpec` を再利用したときに `LifeRecord` 全体が一致することをテストしている。`ending.recordKey` の `t` と `order` から最後のE19またはE30を参照できる。異なる版での再現性は未保証。

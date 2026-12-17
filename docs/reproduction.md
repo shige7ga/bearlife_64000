@@ -101,4 +101,4 @@ docker compose exec web npm run check
 docker compose exec web npm run build
 ```
 
-[Issue #23](https://github.com/shige7ga/bearlife_64000/issues/23) で生存・死亡判定、全季節の進行と記録に接続する。相手や子の独立した人生、詳細な生理モデル、地域差の再現は今回の対象外。数値の正式採用とゲームバランスは未確定。
+[Issue #23](https://github.com/shige7ga/bearlife_64000/issues/23) で繁殖処理を[人生全体の進行](life-simulation.md)に組み込んだ。[生存・死亡判定](survival.md)で育児中の主人公が死亡した場合、最終イベントには子のその後を「不明」と記録する。相手や子の独立した人生、詳細な生理モデル、地域差の再現は今回の対象外。数値の正式採用とゲームバランスは未確定。
