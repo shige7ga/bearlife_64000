@@ -44,6 +44,9 @@ export interface InternalStep extends Step {
   readonly kind: '内部処理'
   readonly action:
     '季節更新' | '環境更新' | '家族の変化' | '繁殖判定' | '生存判定' | '移動予約' | '移動'
+  /** E番号を持たない繁殖の経過。子別れした頭数はbeforeのlivingCountに残る。 */
+  readonly reproductionResult?:
+    '着床不成立' | '出産不成立' | '喪失なし' | '一部喪失' | '全頭喪失' | '子別れ'
 }
 
 export interface SeasonRecord {
