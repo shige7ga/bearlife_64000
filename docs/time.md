@@ -14,7 +14,7 @@
 - `getSeason(t)` は `t % 4` を冬・春・夏・秋の順で読み替える。
 - `getEnvironmentSpringT(t)` は直近の春の `t` を返す。最初の冬は `undefined`。春以降は `(t - 1) % 4` が春から過ぎた季節数なので、その数を `t` から引く。
 
-例えば `t=4` で満1歳になっても、直前の秋と同じ年度の冬を過ごす。年齢で年度を切り替えると、秋の実りと冬の条件を別々の年度から読むことになる。後続の環境処理では地域と [`AnnualEnvironment.springT`](../src/types/environment.ts) を照合する。ここでは年度の起点だけを求め、食料や冬の環境は生成しない。
+例えば `t=4` で満1歳になっても、直前の秋と同じ年度の冬を過ごす。年齢で年度を切り替えると、秋の実りと冬の条件を別々の年度から読むことになる。時間管理では年度の起点だけを求める。[環境処理](../src/simulation/environment.ts)が春の定着判定後に年間環境を作り、翌冬まで地域と [`AnnualEnvironment.springT`](../src/types/environment.ts) を照合する。
 
 年齢や季節を状態に書き戻さない設計を**単一の情報源（Single Source of Truth）**という。`t` だけを進めれば、年齢だけ更新し忘れることがない。`getTimeInfo` はその時点での判定用に値をまとめる。季節が変わったら新しい `t` から計算し直す。
 
@@ -74,9 +74,9 @@ console.log(state.t, winter.season, next.t, spring.season, matches) // 0 冬 1 �
 
 1. 今季の各イベントは同じ `t` を読む。[Issue #20](https://github.com/shige7ga/bearlife_64000/issues/20)で利用する `matchesTimeFields` は [`EventConditionFields`](../src/types/event.ts) の `age`・`season`・`stage` だけを照合する。項目間はすべて一致、リスト内はいずれか一致。時間の指定がなければ時間の制約はない。イベント全体の成立や抽選結果は決めない。
 2. `matchesAgeRange(1, { gte: 1, lt: 2 })` は `true`。下限を含み、上限を含まない。片側だけでも指定できる。P番号の参照は呼び出し側で数値に解決する。[イベントの条件判定](event-lottery.md)では、参照先と単位を確認し、使える値がなければ設定エラーにする。
-3. 今季の[栄養・健康の更新](bear-condition.md)・生存判定・履歴保存が済み、次の季節に進むときだけ、更新済みの状態に `advanceSeason` を1回呼ぶ。死亡や安全上限による終了後は呼ばない。季節内に何件のイベントがあっても進めるのは1回。終了判定、人生全体のループ、画面からの操作は未実装。
+3. [人生の進行](life-simulation.md)を担う `advanceLifeSeason` は、今季の[栄養・健康の更新](bear-condition.md)や[生存判定](survival.md)を経て記録を確定する。生存した季節だけ、イベントの件数にかかわらず `advanceSeason` を1回呼ぶ。死亡や安全上限で終了した場合は時間を進めない。
 
-成長設定を変えれば同じ `t` でも段階が変わり得る。人生全体の再現には使用した設定とルールの版も揃える。現在の出生時の版照合は成長設定を検証しない。
+成長設定を変えれば同じ `t` でも段階が変わり得る。出生時の版照合では成長設定を検証しないため、成長設定を変更したら[人生全体の設定](../src/data/lifeSimulation.ts)の `parameterVersion` も更新する。
 
 ## 不正な入力とテスト
 

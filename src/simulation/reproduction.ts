@@ -1,22 +1,18 @@
 import type { Reproduction } from '../types/bear'
-import type { EventOccurrence, InternalStep, Phase, StepSnapshot } from '../types/record'
+import type { EventOccurrence, InternalStep } from '../types/record'
 import { isConditionDepleted } from './bearCondition'
 import { createEventContext, evaluateAny } from './eventConditions'
-import type { EventInput } from './eventConditions'
-import { appendStep } from './eventHistory'
-import type { History } from './eventHistory'
 import { collectCandidates } from './eventLottery'
 import type { LotteryConfig, LotteryResult } from './eventLottery'
 import { readParameter } from './eventValues'
 import { chance, pickWeighted, summarizeWeights } from './random'
 import type { Random } from './random'
-import { getSeasonContext } from './seasonContext'
+import { recordEvent, recordInternal } from './seasonHistory'
+import type { SeasonProgress } from './seasonHistory'
 import { getAge, getSeason } from './time'
 
 // 判定のたびに返された状態・履歴・次の記録順を一緒に引き継ぐ。
-export interface ReproductionInput extends EventInput {
-  readonly history: History
-}
+export type ReproductionInput = SeasonProgress
 
 type Entry =
   | Pick<EventOccurrence, 'kind' | 'eventId' | 'routeKey' | 'result'>
@@ -31,26 +27,12 @@ function record(
   reproduction: Reproduction,
   entry: Entry,
 ): ReproductionInput {
-  const { t, ...snapshot } = input.state
-  const { annual, hasAttractant } = getSeasonContext(input)
-  const encounter = entry.kind === 'イベント' && entry.eventId === 'E14'
-  const family = entry.kind === '内部処理' && entry.action === '家族の変化'
-  const phase: Phase = encounter ? '任意枠' : family ? '節目' : '後続'
-  const before: StepSnapshot = {
-    ...snapshot,
-    phase,
-    annual,
-    attractants: hasAttractant === undefined ? undefined : input.attractants,
+  const next = { ...input, state: { ...input.state, reproduction } }
+  if (entry.kind === 'イベント') {
+    return recordEvent(input, next, entry.eventId === 'E14' ? '任意枠' : '後続', entry)
   }
-  const after = { ...before, reproduction }
-  const step = { ...entry, order: input.order, before, after }
-  return {
-    ...input,
-    state: { ...input.state, reproduction },
-    history: appendStep(input.history, t, step),
-    order: input.order + 1,
-    optionalSlotUsed: input.optionalSlotUsed || encounter,
-  }
+  const phase = entry.action === '家族の変化' ? '節目' : '後続'
+  return recordInternal(input, next, phase, entry.action, entry.reproductionResult)
 }
 
 function canContinue(input: ReproductionInput) {

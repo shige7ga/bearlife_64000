@@ -465,6 +465,8 @@ E27は入園後の記録だけを担い、園での点数の更新はP19で済�
 
 ## 一生の記録
 
+[Issue #23の試作](life-simulation.md)では節目と終了を進行処理で記録し、任意枠と繁殖の結果は個別の処理から同じ記録関数に渡す。以下の表示用の選択・振り返りは未実装。
+
 定義は「何が起こり得るか」、発生記録は「この一頭に何が起きたか」を表す。1回の人生に開始条件とプロフィールが各一つ、複数の季節があり、各季節に0件以上の発生記録がある。
 
 | 記録 | 項目・型候補 | 保持する理由 |
@@ -521,7 +523,10 @@ src/
   simulation/     時間、抽選、状態更新、終了、記録、表示用の選択処理
   data/
     events.ts     イベントと経路（任意6件・後続2件で試作）
-    eventParameters.ts  任意枠・点数効果・繁殖の試作用設定
+    eventParameters.ts  任意枠・選択結果の重み・点数効果・繁殖の試作用設定
+    environment.ts      定着と年間環境の試作用設定
+    survival.ts         死亡リスクと安全上限の試作用設定
+    lifeSimulation.ts   一生の生成に使う設定と版
     bearCondition.ts    季節・生活環境別の試作用設定
     stories.ts    描写・セリフ
     initialProfile.ts  出生時の試作用設定
@@ -536,7 +541,7 @@ src/
   examples/       単体テスト例と型検査例
 ```
 
-将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)、[初期プロフィール生成](initial-profile.md)、[時間管理](time.md)、[任意イベントの抽選](event-lottery.md)、[栄養・健康の更新](bear-condition.md)、[繁殖・出産・子育て](reproduction.md)とそれぞれのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
+将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)、[初期プロフィール生成](initial-profile.md)、[時間管理](time.md)、[任意イベントの抽選](event-lottery.md)、[栄養・健康の更新](bear-condition.md)、[繁殖・出産・子育て](reproduction.md)、[生存判定](survival.md)、[一生の進行と記録](life-simulation.md)とそれぞれのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
 
 ## 追加と変更の手順
 

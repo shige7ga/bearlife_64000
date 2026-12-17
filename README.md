@@ -2,7 +2,9 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験する、ログイン不要の人生観察型Webゲームです。科学的知見、ランダム性、創作ストーリーを組み合わせ、楽しみながらクマの生活や生態を学べることを目指します。
 
-React・TypeScript・Viteの公式テンプレートをベースに、Docker Composeで動かす開発環境を用意しました。ゲーム用の型、シード付き乱数と共通の抽選処理を実装しました。試作用の設定を指定すると、出生プロフィール・初期状態・森を生成できます。初期状態から1季節ずつ進め、年齢・季節・成長段階を判定できます。6件の試作データから今季の任意イベントを抽選できます。季節・食料事情・生活環境と、決まったイベント結果に応じて栄養・健康を更新できます。夏の出会いから秋の着床、冬の出産、育児と子別れまでの経過を記録できます。人生全体の進行やゲーム画面は今後実装します。以下のMVP概要は開発予定を示します。
+React・TypeScript・Viteを使い、Docker Composeで開発しています。**現在、ブラウザに表示されるのはサンプル画面です。** ゲームの開始や読み進める操作はまだできません。
+
+[野生のクマの一生を生成する処理](docs/life-simulation.md)を実装しました。誕生から、四季の食料事情、栄養・健康、イベント、繁殖・子育て、最後の季節までを記録します。同じシード・初期条件・設定・版で再現できます。数値は試作用の仮定です。以下はMVPの開発目標です。
 
 ## 目的
 
@@ -34,7 +36,7 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | スタイリング | Tailwind CSS 4.3.5、@tailwindcss/vite 4.3.5 |
 | 開発環境の統一 | Docker / Docker Compose |
 | 静的解析・整形 | ESLint 10、Prettier 3.10.2、eslint-config-prettier 10.2.0 |
-| テスト | Vitest 5.1.2（Node環境の単体テスト） |
+| テスト | Vitest 5.1.2（Node環境の単体・統合テスト） |
 | CI | GitHub Actions |
 | 配信 | Cloudflare Workers Static Assets、Workers Builds、Wrangler 4.173.1 |
 
@@ -56,6 +58,8 @@ React・TypeScript・Viteの公式テンプレートをベースに、Docker Com
 | [docs/event-lottery.md](docs/event-lottery.md) | Issue #20の条件付きイベント抽選、候補と除外理由の確認、試作イベントの追加方法 |
 | [docs/bear-condition.md](docs/bear-condition.md) | Issue #21の栄養・健康の更新順、季節・生活環境ごとの計算、イベントの効果と検証例 |
 | [docs/reproduction.md](docs/reproduction.md) | Issue #22の出会い・交尾・着床・出産・育児・子別れの処理順、記録と使用例 |
+| [docs/life-simulation.md](docs/life-simulation.md) | Issue #23の一生の生成方法、記録の読み方、1,000頭の試験結果 |
+| [docs/survival.md](docs/survival.md) | 1季節ごとの生存・死亡判定、死因の優先順位、安全上限 |
 | [docs/ecology-research.md](docs/ecology-research.md) | 誕生から死亡までの知見、イベント候補30件、詳細設計で決める事項 |
 | [docs/data-sources.md](docs/data-sources.md) | 出典ID別の論文・公的資料・報道、適用範囲と更新手順 |
 | [docs/regional-research.md](docs/regional-research.md) | 6地方の研究・保護管理、四国の個体群、地域の出来事 |
@@ -131,7 +135,7 @@ docker compose exec web npm run check
 
 testは1回実行、test:watchは変更時に再実行します（qで終了）。checkはlint → format:check → typecheck → testを順に実行し、テスト失敗時も非0で終了します。buildは別途実行してください。
 
-テストコードもESLint・Prettier・TypeScriptの対象です。ゲームロジックや未確定の生態・確率は今回実装していません。[テストの書き方と今後の方針](docs/development.md)、[Vitest公式ガイド](https://vitest.dev/guide/)を参照してください。
+テストコードもESLint・Prettier・TypeScriptの対象です。[一生の生成テスト](src/simulation/lifeSimulation.test.ts)では、同じ入力での再現や終了後に処理が止まることを確認します。[テストの書き方と今後の方針](docs/development.md)、[Vitest公式ガイド](https://vitest.dev/guide/)を参照してください。
 
 ## GitHub ActionsによるCI
 

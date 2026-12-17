@@ -96,7 +96,9 @@ F-06は、すべての経路を1回の人生で必ず通るという意味では
 
 MVPではバックエンド、データベース、認証、生成AI APIを導入しない。ニホンツキノワグマ以外の種への拡張は本MVPの対象に含めない。
 
-初回は4文書の整備を行い、その後React・TypeScript・ViteとDocker Composeによる開発環境を導入した。Node.js 24 LTS、strictモード、静的ビルドを採用する。初回環境構築ではゲーム機能、Tailwind CSS、Prettier、Vitest、GitHub Actions、Cloudflare公開、バックエンド、データベースを対象外とした。Issue #2でTailwind CSS v4と表示サンプルを導入し、続いてPrettier・Vitest・GitHub Actionsを導入した。Issue #12でCloudflare向け設定と公開手順を整備した。その後、ユーザーが初回デプロイを完了した。Issue #13で生態と研究データを整理した。Issue #16で型定義、Issue #17で共通の乱数・抽選処理を追加した。Issue #18で初期プロフィールと出生時の状態を生成する処理、Issue #19で1季節の進行と時間情報の判定を追加した。Issue #20で任意イベントを抽選する処理を追加した。Issue #21で栄養・健康の季節更新とイベントによる点数の反映を実装した。Issue #22で繁殖・出産・育児・子別れを追加した。人生全体の生成は未実装で、試作に使用した設定値は未承認。
+初回は4文書の整備を行い、その後React・TypeScript・ViteとDocker Composeによる開発環境を導入した。Node.js 24 LTS、strictモード、静的ビルドを採用する。初回環境構築ではゲーム機能、Tailwind CSS、Prettier、Vitest、GitHub Actions、Cloudflare公開、バックエンド、データベースを対象外とした。Issue #2でTailwind CSS v4と表示サンプルを導入し、続いてPrettier・Vitest・GitHub Actionsを導入した。Issue #12でCloudflare向け設定と公開手順を整備した。その後、ユーザーが初回デプロイを完了した。Issue #13で生態と研究データを整理した。Issue #16で型定義、Issue #17で共通の乱数・抽選処理を追加した。Issue #18で初期プロフィールと出生時の状態を生成する処理、Issue #19で1季節の進行と時間情報の判定を追加した。Issue #20で任意イベントを抽選する処理を追加した。Issue #21で栄養・健康の季節更新とイベントによる点数の反映を実装した。Issue #22で繁殖・出産・育児・子別れを追加した。
+
+Issue #23で[生存・死亡判定](survival.md)と[誕生から終了までの生成・記録](life-simulation.md)を実装した。対象は共通の架空地域での野生生活。点数や死亡確率などは試作用の暫定値で、承認状態は変わらない。捕獲から放獣・保護・入園に至る経路、プレイ画面、振り返り画面は未実装。
 
 ## 今後の確認観点
 
