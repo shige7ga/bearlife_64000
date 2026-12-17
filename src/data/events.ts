@@ -90,6 +90,89 @@ export const trialEvents: readonly EventDefinition[] = [
   },
   {
     ...common,
+    id: 'E14',
+    name: '初夏の出会い',
+    summary: '相手に出会い、交尾の成否を判定する',
+    category: '繁殖',
+    routes: [
+      {
+        ...optional,
+        key: 'encounter',
+        weight: 'P21.E14',
+        when: [
+          {
+            ...active,
+            season: ['夏'],
+            stage: ['成獣期', '高齢期'],
+            single: true,
+            nutrition: { gte: 'P24.minCondition' },
+            health: { gte: 'P24.minCondition' },
+          },
+        ],
+      },
+    ],
+    resolution: { kind: '専用', handler: 'mate' },
+    findingIds: ['B09'],
+    sourceIds: ['S01'],
+  },
+  {
+    ...common,
+    id: 'E15',
+    name: '晩秋の着床',
+    summary: '秋の最後に着床が成立し、妊娠に移る',
+    category: '繁殖',
+    repeat: '年度ごと',
+    routes: [
+      {
+        key: 'implant',
+        mode: '後続',
+        trigger: 'P25着床成立',
+        when: [
+          {
+            sex: ['メス'],
+            season: ['秋'],
+            life: ['野生'],
+            reproduction: ['着床待ち'],
+            nutrition: { gte: 'P25.minNutrition' },
+            health: { gte: 'P25.minHealth' },
+          },
+        ],
+      },
+    ],
+    resolution: { kind: '専用', handler: 'implant' },
+    findingIds: ['B07', 'B09'],
+    sourceIds: ['S01', 'S07'],
+  },
+  {
+    ...common,
+    id: 'E16',
+    name: '母として迎える冬',
+    summary: '一腹の子を産み育児を始める',
+    category: '繁殖',
+    repeat: '契機ごと',
+    routes: [
+      {
+        key: 'birth',
+        mode: '後続',
+        trigger: 'P26出産成立',
+        when: [
+          {
+            sex: ['メス'],
+            season: ['冬'],
+            life: ['野生'],
+            reproduction: ['妊娠'],
+            nutrition: { gte: 'P26.minCondition' },
+            health: { gte: 'P26.minCondition' },
+          },
+        ],
+      },
+    ],
+    resolution: { kind: '専用', handler: 'birth' },
+    findingIds: ['B09', 'B10'],
+    sourceIds: ['S02', 'S19'],
+  },
+  {
+    ...common,
     id: 'E32',
     name: '事故や傷病',
     summary: '活動中の野生や園で事故や傷病を経験する',
@@ -118,6 +201,6 @@ export const trialEvents: readonly EventDefinition[] = [
 // 定義を登録しただけでは有効にならない。結果の参照先は効果を実行する段階で扱う。
 export const trialLottery = {
   events: trialEvents,
-  enabledIds: ['E05', 'E06', 'E08', 'E09', 'E32'],
+  enabledIds: ['E05', 'E06', 'E08', 'E09', 'E14', 'E32'],
   parameters: trialEventParameters,
 } as const

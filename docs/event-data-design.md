@@ -149,6 +149,9 @@ flowchart TD
 | `P17.forageBelow`、`P17.forageGain` | 採食の追加点を得る栄養の上限（未満）と加点量 |
 | `P17.search`、`P17.alternativeGain`、`P17.exploreGain` | 代替食と遠出の順序付きの比、それぞれの栄養変化量 |
 | `P18.injury`、`P18.healthLoss`、`P18.lowReserveBelow` | 事故と傷病の順序付きの比、健康の変化量、越冬前の蓄え不足の境界（未満） |
+| `P05.oneCub`、`P05.twoCubs`、`P05.threeCubs` | E16で一腹に産む頭数の重み。出生時の主人公の同腹数と区別 |
+| `P24.minCondition`、`P25.minNutrition`、`P25.minHealth`、`P26.minCondition` | 出会い・着床・出産の栄養と健康の下限 |
+| `P24.matingChance`、`P25.implantationChance`、`P26.birthChance`、`P27.lossChance` | [繁殖の各段階](reproduction.md)の条件を満たした場合の確率 |
 | `P23.displayAfter` | 園で丸何季節過ごすと展示の対象になるか |
 | `P28.captureChance`、`P30.disposition` | 出没後の捕獲判定に使う確率、捕獲後に許される処遇の相対重み |
 
@@ -283,7 +286,8 @@ P番号だけを並べても、どの値を使うかは定まらない。参照�
     "category": "繁殖", "status": "MVP候補", "scope": "共通", "repeat": "契機ごと",
     "routes": [{
       "key": "birth", "mode": "後続", "trigger": "P26出産成立",
-      "when": [{ "sex": ["メス"], "season": ["冬"], "life": ["野生"], "reproduction": ["妊娠"] }]
+      "when": [{ "sex": ["メス"], "season": ["冬"], "life": ["野生"], "reproduction": ["妊娠"],
+        "nutrition": { "gte": "P26.minCondition" }, "health": { "gte": "P26.minCondition" } }]
     }],
     "resolution": { "kind": "専用", "handler": "birth" },
     "findingIds": ["B09", "B10"], "sourceIds": ["S02", "S19"]
@@ -516,8 +520,8 @@ src/
   types/          プロフィール、状態、定義、記録の型
   simulation/     時間、抽選、状態更新、終了、記録、表示用の選択処理
   data/
-    events.ts     イベントと経路（5件で試作）
-    eventParameters.ts  任意枠・点数効果の試作用設定
+    events.ts     イベントと経路（任意6件・後続2件で試作）
+    eventParameters.ts  任意枠・点数効果・繁殖の試作用設定
     bearCondition.ts    季節・生活環境別の試作用設定
     stories.ts    描写・セリフ
     initialProfile.ts  出生時の試作用設定
@@ -532,7 +536,7 @@ src/
   examples/       単体テスト例と型検査例
 ```
 
-将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)、[初期プロフィール生成](initial-profile.md)、[時間管理](time.md)、[任意イベントの抽選](event-lottery.md)、[栄養・健康の更新](bear-condition.md)とそれぞれのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
+将来の配置を含む例。`simulation/` には[乱数と抽選](random.md)、[初期プロフィール生成](initial-profile.md)、[時間管理](time.md)、[任意イベントの抽選](event-lottery.md)、[栄養・健康の更新](bear-condition.md)、[繁殖・出産・子育て](reproduction.md)とそれぞれのテストを配置した。`types/` と `examples/` の現在の構成は[型定義の一覧](type-definitions.md)を参照する。既存のApp.tsxやmain.tsxは維持し、必要になった時点でファイルを作る。初期は1種類につき1ファイルを基本とし、量が増えたら `data/events/` や `data/stories/` に分類別・イベント別に分割する。分割時もIDや抽選順は維持する。
 
 ## 追加と変更の手順
 

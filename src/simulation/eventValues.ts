@@ -1,6 +1,7 @@
 import type { EventParameters } from '../data/eventParameters'
 import type { ParameterRef } from '../types/common'
 import type { NumericRange } from '../types/event'
+import { validateProbability } from './random'
 
 export function eventNumber(id: string): number {
   const n = Number(id.slice(1))
@@ -19,7 +20,7 @@ export function eventNumber(id: string): number {
 export function readParameter(
   parameters: EventParameters,
   ref: ParameterRef,
-  kind: '重み' | '倍率' | '閾値' | '数量' | '点数',
+  kind: '重み' | '倍率' | '閾値' | '数量' | '点数' | '確率',
   unit: string,
 ): number {
   const entry = parameters.entries[ref]
@@ -30,6 +31,10 @@ export function readParameter(
   if (entry.status === '確定') value = entry.value
   else if (entry.status === '暫定' && parameters.useTrial) value = entry.candidate
   else throw new Error(`使用できる設定値がありません: ${ref}`)
+  if (kind === '確率') {
+    validateProbability(value)
+    return value
+  }
   if (
     !Number.isFinite(value) ||
     (kind !== '点数' && value < 0) ||

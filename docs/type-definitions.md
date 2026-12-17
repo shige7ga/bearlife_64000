@@ -45,6 +45,7 @@ export const routes = [
 ## 設計案を型にしたときの判断
 
 - **一頭の経過**　年齢と季節は `BearState.t`、きょうだい数は `Profile.litterSize`、経験は履歴から求める。分散後も出生した森を引けるように `LifeRecord.forests` を持つ。オスの交尾経験も結果に記録でき、妊娠や育児の状態とは別に扱う。性別と繁殖状態の整合は処理側で確かめる。
+- **繁殖の記録**　[繁殖処理](reproduction.md)はE14と成立したE15・E16を `EventOccurrence` として残す。不成立と育児中の経過は `InternalStep.reproductionResult` で区別する。子別れの時点は親の `SeasonRecord.t`、頭数は `before.reproduction` の `livingCount` から読める。
 - **記録と表示**　`SeasonRecord` の開始・終了の写しには通常の所在地だけを許し、途中の `StepSnapshot` には捕獲中も許す。終了情報の有無を `LifeRecord.status` で区別する。死亡には死因を求め、安全上限は観察の打ち切りとして記録する。演出用の `StorySelection`、場面、`LifeReview` は `PresentationRecord` に分け、季節と処理順の組 `RecordKey` で履歴を参照する。
 - **経路と条件**　設計案の Route は用途が伝わるよう `EventRoute` とした。MVP候補には経路が必要。E21・E29などの地域拡張は空の経路で下書きにできる。`when` と `unless` は省略できる。指定する場合は `NonEmptyList` で空配列を、`AtLeastOne` で空の条件や範囲を防ぐ。判定に必要な情報が欠けた場合は `ConditionResult` の「不明」で表せる。[条件の照合規則](event-data-design.md#発生条件と抽選)は処理を実装するときに使う。
 - **設定値**　`ParameterRef` は P番号と項目キーを結ぶ。任意枠の `EventWeightRef` は P21〜P23 と E番号に絞り、確率 `P28.captureChance` との取り違えを防ぐ。確率の内部単位は 0〜1。採用値 `value` は確定時だけ、目標・暫定は `candidate` のみとし、未確定に仮の0を入れない。

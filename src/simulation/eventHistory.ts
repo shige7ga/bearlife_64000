@@ -5,6 +5,22 @@ import { getEnvironmentSpringT } from './time'
 
 export type History = readonly Pick<SeasonRecord, 't' | 'steps'>[]
 
+// 終了時の状態や生存結果がまだ決まっていない今季にも、順番に記録を足せる。
+export function appendStep(
+  history: History,
+  t: number,
+  step: SeasonRecord['steps'][number],
+): History {
+  const last = history.at(-1)
+  if (last && last.t > t) throw new Error('過去の季節には記録を追加できません')
+  if (!Number.isSafeInteger(step.order) || step.order < 0) throw new RangeError('記録順が不正です')
+  if (last?.t !== t) return [...history, { t, steps: [step] }]
+  if (last.steps.some((item) => item.order >= step.order)) {
+    throw new Error('今季の最後の記録より後の順番が必要です')
+  }
+  return [...history.slice(0, -1), { ...last, steps: [...last.steps, step] }]
+}
+
 // 今季は判定位置より前の記録だけを見る。season.finish や今季の最終結果は参照しない。
 export function pastEvents(history: History | undefined, t: number, order: number) {
   if (!Number.isSafeInteger(order) || order < 0) throw new RangeError('判定順が不正です')

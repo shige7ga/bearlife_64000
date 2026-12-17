@@ -85,7 +85,7 @@ console.log(specified.profile, specified.state, specified.forest)
 
 出生先を追加するときは[地域と森の対応](../src/data/regions.ts)に森のIDと地域IDを登録する。既定の森は配列順に依存しない。現状は設定ごとに一つの架空地域を使う。実在地域を導入する場合は地域の照合と選択方法を別途設計し、抽選順・版・テストも見直す。年間環境の更新は出生処理から分ける。
 
-[Issue #19](https://github.com/shige7ga/bearlife_64000/issues/19)の[時間管理](time.md)に `state.t` と `profile.sex`、成長設定を渡す。時間を進めても乱数は消費しない。[栄養・健康の季節更新](bear-condition.md)は最初の春から適用する。誕生イベント、繁殖、死亡判定、人生全体の記録、UI、永続化は未実装。
+[Issue #19](https://github.com/shige7ga/bearlife_64000/issues/19)の[時間管理](time.md)に `state.t` と `profile.sex`、成長設定を渡す。時間を進めても乱数は消費しない。[栄養・健康の季節更新](bear-condition.md)は最初の春から適用する。[繁殖](reproduction.md)で母として出産する際の頭数は、本人の同腹数と別の重みで抽選する。誕生イベント、死亡判定、人生全体の記録、UI、永続化は未実装。
 
 [単体テスト](../src/simulation/initialProfile.test.ts)は固定シードと制御した乱数で検証する。実行はプロジェクト直下で行う。
 
