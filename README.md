@@ -2,7 +2,7 @@
 
 ニホンツキノワグマとして生まれてから一生を終えるまでを体験する、ログイン不要の人生観察型Webゲームです。科学的知見、ランダム性、創作ストーリーを組み合わせ、楽しみながらクマの生活や生態を学べることを目指します。
 
-React・TypeScript・Viteを使い、Docker Composeで開発しています。**現在、ブラウザに表示されるのはサンプル画面です。** ゲームの開始や読み進める操作はまだできません。
+React・TypeScript・Viteを使い、Docker Composeで開発しています。**「生まれる」を押すと、一頭のクマの誕生プロフィールを確認できます。** 「人生を始める」の先は「はじまりの冬」までです。季節や出来事を読み進める画面は[Issue #25](https://github.com/shige7ga/bearlife_64000/issues/25)で実装予定です。
 
 [野生のクマの一生を生成する処理](docs/life-simulation.md)を実装しました。誕生から、四季の食料事情、栄養・健康、イベント、繁殖・子育て、最後の季節までを記録します。同じシード・初期条件・設定・版で再現できます。数値は試作用の仮定です。以下はMVPの開発目標です。
 
@@ -59,6 +59,7 @@ React・TypeScript・Viteを使い、Docker Composeで開発しています。**
 | [docs/bear-condition.md](docs/bear-condition.md) | Issue #21の栄養・健康の更新順、季節・生活環境ごとの計算、イベントの効果と検証例 |
 | [docs/reproduction.md](docs/reproduction.md) | Issue #22の出会い・交尾・着床・出産・育児・子別れの処理順、記録と使用例 |
 | [docs/life-simulation.md](docs/life-simulation.md) | Issue #23の一生の生成方法、記録の読み方、1,000頭の試験結果 |
+| [docs/ui-design.md](docs/ui-design.md) | Issue #24の画面遷移、誕生情報の参照元、配色・文字・挿絵の方針と動作確認 |
 | [docs/survival.md](docs/survival.md) | 1季節ごとの生存・死亡判定、死因の優先順位、安全上限 |
 | [docs/ecology-research.md](docs/ecology-research.md) | 誕生から死亡までの知見、イベント候補30件、詳細設計で決める事項 |
 | [docs/data-sources.md](docs/data-sources.md) | 出典ID別の論文・公的資料・報道、適用範囲と更新手順 |
@@ -78,7 +79,7 @@ docker compose up -d
 docker compose logs -f web
 ```
 
-ログにViteの起動完了が出たら、Windowsのブラウザで [http://localhost:5173](http://localhost:5173) を開きます。表示されるのはTailwind CSSによるクマ人生の表示サンプルです。ログ表示はCtrl+Cで終了できます（コンテナは動き続けます）。
+ログにViteの起動完了が出たら、Windowsのブラウザで [http://localhost:5173](http://localhost:5173) を開きます。「タイトルに戻る」で今の記録を手放し、もう一度開始すると新しいシードで一生を生成します。ログ表示はCtrl+Cで終了できます（コンテナは動き続けます）。
 
 ```bash
 docker compose exec web npm run typecheck
