@@ -6,7 +6,7 @@
 
 React・TypeScript・ViteとDocker Composeによる開発環境を整備している。Tailwind CSS v4、ESLint・Prettier、Vitestを導入済み。GitHub ActionsのCIワークフローを追加済み（GitHub上の実行は未確認）。Cloudflare Workers Static Assets / Workers Builds向けの設定とWranglerによるドライランを整備済み。Cloudflareへの初回デプロイはユーザーが完了した。[乱数と抽選](docs/random.md)、[初期プロフィール生成](docs/initial-profile.md)、[年齢・季節・成長段階の判定と1季節の進行](docs/time.md)を実装済み。[任意イベントの条件判定と抽選](docs/event-lottery.md)は6件で試作済み。[季節とイベントによる栄養・健康の更新](docs/bear-condition.md)を実装済み。[繁殖・出産・子育て](docs/reproduction.md)はE14〜E16と家族の経過を記録できる。
 
-[野生の一生の生成](docs/life-simulation.md)に環境更新、節目、E09・E32を含むイベント結果、繁殖と[生存・死亡判定](docs/survival.md)を統合した。画面では生成済みの記録を参照し、読み進める操作で再抽選しない。安全上限は死因を伴わない。点数・確率などはゲーム用の暫定案。捕獲・放獣・保護・入園の経路全体とプレイ画面は未実装。Issue #13の[生態とイベント候補](docs/ecology-research.md)、[出典台帳](docs/data-sources.md)、[地域資料](docs/regional-research.md)は詳細設計の参考資料。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
+[野生の一生の生成](docs/life-simulation.md)に環境更新、節目、E09・E32を含むイベント結果、繁殖と[生存・死亡判定](docs/survival.md)を統合した。画面では生成済みの記録を参照し、読み進める操作で再抽選しない。安全上限は死因を伴わない。点数・確率などはゲーム用の暫定案。Issue #24で[タイトルと誕生プロフィール](docs/ui-design.md)を実装した。開始時に一度生成した記録を画面間で引き継ぎ、描画時には再抽選しない。捕獲・放獣・保護・入園の経路全体、季節を読み進める画面と振り返りは未実装。Issue #13の[生態とイベント候補](docs/ecology-research.md)、[出典台帳](docs/data-sources.md)、[地域資料](docs/regional-research.md)は詳細設計の参考資料。実装状況と確認結果はREADMEと開発方針を参照し、予定を実装済みとして説明しない。
 
 ## 作業開始時
 

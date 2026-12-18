@@ -1,6 +1,6 @@
 # シード付き乱数と共通の抽選
 
-[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)で[乱数生成と抽選関数](../src/simulation/random.ts)を実装した。[人生全体の生成](life-simulation.md)では、[初期プロフィール生成](initial-profile.md)から[生存判定](survival.md)まで同じ人生用の生成器を引き継ぐ。再現するときは記録したシードから生成器を作り直す。記録の永続化とゲーム画面への組み込みは未実装。
+[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)で[乱数生成と抽選関数](../src/simulation/random.ts)を実装した。[人生全体の生成](life-simulation.md)では、[初期プロフィール生成](initial-profile.md)から[生存判定](survival.md)まで同じ人生用の生成器を引き継ぐ。再現するときは記録したシードから生成器を作り直す。[タイトル画面の開始操作](ui-design.md)で `generateSeed()` を一度呼び、シードと各版を `record.run` に保持する。画面の再描画では乱数を消費しない。記録の永続化は未実装。
 
 ## 使用例
 

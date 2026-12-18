@@ -124,7 +124,7 @@ Cloudflareの画面ではSettings > BuildまたはBuildsなど、表示名が異
 7. 設定値を確認してSave and Deployを選ぶ。この操作から実際の公開が始まる。初期作成の画面で指定できなかった項目がある場合は、作成直後に上表へそろえ、Preview Buildsも無効化してから再実行する。
 8. ビルドログでNode.js 24.24.0、npm 11.21.3、npm ci、型検査・Viteビルド、Wranglerデプロイの成功を確認する。
 9. workers.devサブドメインを初めて利用する場合は、画面の案内に従い利用可能なアカウント用サブドメインを選ぶ。
-10. 管理画面に表示された公開URLを開き、現在のサンプル画面、CSS・ボタン、PC・スマートフォン幅での表示、再読み込みを確認する。開発者ツールでJavaScriptエラーやアセットの404がないことも確認する。
+10. 管理画面に表示された公開URLを開き、タイトル画面、開始操作後の誕生プロフィール、画像・CSS、PC・スマートフォン幅での表示、再読み込みを確認する。開発者ツールでJavaScriptエラーやアセットの404がないことも確認する。
 
 URLは通常bearlife-64000.<アカウント用サブドメイン>.workers.devという形になる。実際のホスト名は管理画面に表示された値を使い、未取得のURLを公開済みとして記録しない。[新規WorkerのGit接続手順](https://developers.cloudflare.com/workers/ci-cd/builds/#connect-a-new-worker)
 

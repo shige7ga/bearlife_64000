@@ -4,7 +4,7 @@
 
 初回は4文書を整備した。その後Git管理が開始され、今回の環境構築は既存の chore/setup-development-environment ブランチで行った。作業開始時の変更はなかった。
 
-公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した。Issue #13でニホンツキノワグマの生態・研究資料とイベント候補を整理した。Issue #14で人生シミュレーションの詳細案、Issue #15でイベント・物語・地域差・出典のデータ設計案を作成した。Issue #16でゲーム用の型定義と型検査例を追加した。Issue #17でシード付き乱数と共通の抽選処理を実装した。Issue #18で試作用の設定を引数に取る[初期プロフィール生成](initial-profile.md)を実装した。Issue #19で[年齢・季節の経過処理](time.md)を実装した。Issue #20で[条件付きイベント抽選](event-lottery.md)を試作した。Issue #21で[季節とイベントによる栄養・健康の更新](bear-condition.md)を実装した。Issue #22で[繁殖・出産・子育てと経過の記録](reproduction.md)を実装した。Issue #23で[一生の生成と記録](life-simulation.md)と[生存・死亡判定](survival.md)を統合した。画面は表示サンプルの段階。
+公式create-vite 8.2.0のreact-tsテンプレート（ESLintを含む版）をベースにReact・TypeScript・ViteとDocker Composeを導入した。その後、ESLintのサポート終了警告を解消するため、ESLint 10と対応プラグインへ更新した。既存文書は維持し、現在地と操作手順を更新した。Issue #2でTailwind CSS v4と表示サンプルを導入した。ESLint・Prettierによる品質管理と保存時整形設定を整備した。VitestでNode環境の単体テストも導入した。Issue #11でGitHub ActionsのCIワークフローを追加した。Issue #11作業時点のGitHub上の初回実行は未確認。Issue #12ではWranglerとCloudflare向け公開設定を整備した。その後、ユーザーがCloudflareへの初回デプロイを完了した。Issue #13でニホンツキノワグマの生態・研究資料とイベント候補を整理した。Issue #14で人生シミュレーションの詳細案、Issue #15でイベント・物語・地域差・出典のデータ設計案を作成した。Issue #16でゲーム用の型定義と型検査例を追加した。Issue #17でシード付き乱数と共通の抽選処理を実装した。Issue #18で試作用の設定を引数に取る[初期プロフィール生成](initial-profile.md)を実装した。Issue #19で[年齢・季節の経過処理](time.md)を実装した。Issue #20で[条件付きイベント抽選](event-lottery.md)を試作した。Issue #21で[季節とイベントによる栄養・健康の更新](bear-condition.md)を実装した。Issue #22で[繁殖・出産・子育てと経過の記録](reproduction.md)を実装した。Issue #23で[一生の生成と記録](life-simulation.md)と[生存・死亡判定](survival.md)を統合した。Issue #24で[タイトル・誕生プロフィール](ui-design.md)を一生の記録に接続した。
 
 ## 設計の基本方針
 
@@ -202,7 +202,7 @@ dist/は静的配信用の成果物で、Gitには含めない。Issue #12でClo
 
 ### HMRとファイル監視
 
-src/App.tsxの見出しやTailwindのクラスを変更して保存し、再読み込みなしで表示が変わることを確認する。サンプル表示を切り替えてから変更し、テキストの状態が維持されることでもReact Fast Refreshを確認できる。確認後は変更を戻す。
+画面のコンポーネントを編集して保存し、ページの再読み込みなしで変更が反映されることを確認する。具体例は[画面と確認方法](#画面と確認方法)を参照する。
 
 WSL2での検知漏れを避けるため、ComposeはVITE_USE_POLLING=trueを既定で渡し、Viteが300ミリ秒間隔で監視する。CPU使用率との交換条件がある。Linux側の通常監視で問題がない環境では、次のように無効化できる。
 
@@ -223,7 +223,7 @@ VITE_USE_POLLING=false docker compose up -d --force-recreate
 | vite.config.ts | Reactプラグイン、コンテナ内の接続受付、固定ポート、切替可能なポーリング監視 |
 | tsconfig.json / tsconfig.app.json / tsconfig.node.json | アプリと設定ファイルの型検査を分け、strictモードを維持する |
 | eslint.config.js | 公式テンプレートのflat configを維持し、ESLint 10と対応プラグインで検証する |
-| index.html / src/ / public/ | 公式テンプレートの初期画面とエントリーポイント、CSS・ロゴ。ゲーム機能は含まない |
+| index.html / src/ | エントリーポイント、画面と共通部品、画像、シミュレーションと設定・型・テスト |
 | .gitignore / .dockerignore | node_modules、dist、ログ、.env類をGitやビルド送信から除外。package-lock.jsonは除外しない |
 
 イメージのnodeユーザーはUID/GID 1000。今回確認したWSLユーザーも1000で、生成ファイルをホストから編集できる。異なるUID/GIDの環境ではそのまま書き込めないことがあるため、idと所有者を確認し、nodeユーザーと作業ディレクトリ・ボリュームの所有者を合わせる設計変更が必要。chmod 777や常時root実行で回避しない。
@@ -321,7 +321,7 @@ ReactではclassNameにクラス名を書く。小さなクラスを組み合わ
   </article>
 </div>
 <button className="rounded-xl bg-emerald-800 px-5 py-3 text-white hover:bg-emerald-950">
-  サンプル表示を切り替える
+  生まれる
 </button>
 ```
 
@@ -331,13 +331,13 @@ ReactではclassNameにクラス名を書く。小さなクラスを組み合わ
 - sm: / md:：指定幅以上で適用するスタイル。例のカードは通常1列、md以上では3列になる。
 - クラス名は文字列として完全な形で記述する。`bg-${color}-800`のような動的な連結では検出できないため、分岐する場合も完全なクラス名を列挙する。
 
-### サンプルと確認方法
+### 画面と確認方法
 
-localhost:5173に表示するのは、クマ人生をイメージした表示確認用サンプル。ボタンは創作テキストを切り替えるだけで、シミュレーションには接続していない。絵文字は仮の表示で、MVP用ドット絵の制作は別作業とする。科学的数値や確率は追加していない。
+[開発画面](http://localhost:5173)で「生まれる」を押し、誕生プロフィールを確認する。出生地域などの6項目はスマホで2列、`sm` 以上で3列になる。「人生を始める」から「はじまりの冬」に進み、プロフィールに戻っても同じ個体の情報が表示されることを確認する。
 
-src/App.css、ロゴ用スタイル、未使用のReact / Viteロゴを削除した。index.htmlの言語をjaにし、タイトルをサンプルに合わせた。
+Tailwindの共通色、見出し、ボタン、区切り線、注釈は `src/index.css`、画面ごとの配置は `src/pages/` を参照する。
 
-ブラウザの画面幅を変えてカードの列数と文字サイズを確認する。ボタンを操作後、App.tsxのbg-stone-50を一時的にbg-amber-50へ変更して保存すると、テキストの表示状態を維持したまま背景色が変わることでHMRを確認できる。確認後は元に戻す。
+HMRを試すときは `src/pages/BirthScreen.tsx` の見出し「の森に生まれました」を一時的に書き換える。画面や個体の情報を保ったまま見出しだけが変わることを確認し、自分が変えた箇所を戻す。操作と自動テストの違いは[画面の検証](ui-design.md#動作確認)を参照する。
 
 ### 対応範囲と参考資料
 

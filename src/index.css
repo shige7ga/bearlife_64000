@@ -1,1 +1,133 @@
 @import 'tailwindcss';
+
+@theme {
+  --color-paper: #f4f1e6;
+  --color-forest: #4f7055;
+  --color-sage: #a8b99c;
+  --color-accent: #d8b878;
+  --color-ink: #364338;
+  --color-muted: #5f6c60;
+  --font-sans: 'Hiragino Sans', 'Yu Gothic Medium', Meiryo, 'Noto Sans JP', sans-serif;
+  --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'MS PMincho', serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink;
+    line-height: 1.9;
+    letter-spacing: 0.04em;
+    line-break: strict;
+  }
+
+  button {
+    @apply cursor-pointer touch-manipulation select-none;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  /* 読む順序を変えず、短い画面では上下の余白を縮めて縦に流す。 */
+  .reading-page {
+    @apply mx-auto flex min-h-svh max-w-[37rem] flex-col justify-center px-5 sm:px-8;
+    padding-block: clamp(2rem, 6svh, 5rem);
+  }
+
+  .pixel-art {
+    @apply mx-auto;
+    image-rendering: pixelated;
+  }
+
+  .game-title,
+  .page-title {
+    @apply mt-4 font-serif font-bold text-ink;
+    line-height: 1.4;
+  }
+
+  .game-title {
+    font-size: clamp(3.25rem, 12vw, 4.75rem);
+    letter-spacing: 0.13em;
+    padding-left: 0.13em;
+  }
+
+  .page-title {
+    font-size: clamp(1.45rem, 6vw, 2.125rem);
+    letter-spacing: 0.08em;
+  }
+
+  .subtitle {
+    @apply mt-2 font-medium text-forest;
+    font-size: clamp(0.8rem, 3.5vw, 0.95rem);
+    letter-spacing: 0.07em;
+    text-wrap: balance;
+  }
+
+  .introduction {
+    margin-block: clamp(1.75rem, 5svh, 2.75rem);
+    font-size: clamp(0.875rem, 4vw, 1.0625rem);
+    line-height: 2.15;
+    text-wrap: balance;
+  }
+
+  .game-button {
+    @apply relative mx-auto flex min-h-14 w-full max-w-[18rem] items-center justify-center rounded-md bg-forest px-11 py-3 text-lg font-semibold tracking-widest text-paper;
+    @apply hover:bg-ink active:bg-ink;
+  }
+
+  .back-button {
+    @apply mx-auto mt-3 flex min-h-11 items-center justify-center gap-2 px-2 text-sm text-forest underline-offset-4 hover:underline;
+  }
+
+  .note {
+    @apply text-muted;
+    font-size: clamp(0.8125rem, 3.4vw, 0.875rem);
+    line-height: 1.85;
+    text-wrap: balance;
+  }
+
+  .title-notes {
+    @apply mx-auto w-full max-w-md;
+    margin-top: clamp(2rem, 6svh, 3.25rem);
+  }
+
+  .divider {
+    @apply mb-5 flex items-center gap-4 text-forest;
+  }
+
+  .divider::before,
+  .divider::after {
+    @apply h-px flex-1 bg-sage/80;
+    content: '';
+  }
+
+  .record-grid {
+    @apply my-7 grid grid-cols-2 gap-x-4 gap-y-5 border-y border-sage/80 py-6 text-center sm:my-8 sm:grid-cols-3 sm:gap-y-6 sm:py-7;
+  }
+
+  /* 横向きのスマホでも、紹介文のすぐ下に開始ボタンが見えるようにする。 */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .title-heading {
+      @apply grid grid-cols-[auto_auto] items-center justify-center gap-x-4;
+    }
+
+    .title-heading .pixel-art {
+      max-width: 8rem;
+    }
+
+    .game-title {
+      @apply mt-0 text-[2.5rem];
+    }
+
+    .title-heading .subtitle {
+      grid-column: 1 / -1;
+    }
+
+    .introduction {
+      margin-block: 1rem;
+      line-height: 1.9;
+    }
+  }
+}
