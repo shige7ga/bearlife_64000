@@ -1,3 +1,4 @@
+import { prepareReading, type LifeReading } from './presentation/presentation'
 import { trialLifeConfig } from './data/lifeSimulation'
 import { createLifeRun, simulateLife } from './simulation/lifeSimulation'
 import { generateSeed } from './simulation/random'
@@ -23,7 +24,8 @@ export interface BirthProfile {
 export type GameSession =
   | { readonly screen: 'title' }
   | {
-      readonly screen: 'birth' | 'playing'
+      readonly screen: 'birth' | 'playing' | 'review'
+      readonly reading: LifeReading
       readonly record: FinishedLife
       readonly birth: BirthProfile
     }
@@ -54,5 +56,10 @@ export function getBirthProfile(record: FinishedLife, config = trialLifeConfig):
 export function startGame() {
   const run = createLifeRun(generateSeed())
   const record = simulateLife(run)
-  return { screen: 'birth' as const, record, birth: getBirthProfile(record) }
+  return {
+    screen: 'birth' as const,
+    record,
+    reading: prepareReading(record),
+    birth: getBirthProfile(record),
+  }
 }
