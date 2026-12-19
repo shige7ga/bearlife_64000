@@ -49,7 +49,7 @@ export function TitleScreen({ onStart, failed }: TitleScreenProps) {
           <circle cx="10" cy="10" r="8" />
           <path d="M10 5v5l3 2" strokeLinecap="round" />
         </svg>
-        プレイ時間の目安 1〜5分（完成時）
+        プレイ時間の目安 1〜5分
       </p>
 
       <footer className="title-notes note">
@@ -65,7 +65,7 @@ export function TitleScreen({ onStart, failed }: TitleScreenProps) {
           </svg>
         </div>
         <p>クマの生態研究をもとに、仮定と創作を交えています。</p>
-        <p>現在は誕生プロフィールまで体験できます。</p>
+        <p>一頭の記録を、自分のペースで読み進められます。</p>
       </footer>
     </section>
   )

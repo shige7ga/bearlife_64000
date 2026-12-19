@@ -91,7 +91,7 @@ Gitが初期化され、GitHubの連携先が決まった後は、次の流れ�
 
 [Issue #14](https://github.com/shige7ga/bearlife_64000/issues/14)の[ルール案](simulation-rules.md)と[パラメーター案](simulation-parameters.md)は未承認。[Issue #15](https://github.com/shige7ga/bearlife_64000/issues/15)の[データ設計案](event-data-design.md)に、[追加と変更の手順](event-data-design.md#追加と変更の手順)と[検証と引き継ぎ](event-data-design.md#検証と引き継ぎ)をまとめた。[Issue #16](https://github.com/shige7ga/bearlife_64000/issues/16)の[型定義](type-definitions.md)と[Issue #17](https://github.com/shige7ga/bearlife_64000/issues/17)の[乱数・抽選処理](random.md)を使い、[Issue #18](https://github.com/shige7ga/bearlife_64000/issues/18)で出生時の情報を生成できるようにした。[Issue #19](https://github.com/shige7ga/bearlife_64000/issues/19)ではその `BearState.t` と性別、試作用の成長設定から時間情報を取得する。[Issue #20](https://github.com/shige7ga/bearlife_64000/issues/20)で時間情報を使い、条件に合うイベントと経路を選べるようにした。[Issue #21](https://github.com/shige7ga/bearlife_64000/issues/21)で季節更新後の `BearState` を抽選に渡し、決まった結果の点数を反映できるようにした。[Issue #22](https://github.com/shige7ga/bearlife_64000/issues/22)では節目・冬の更新後・夏の出会い後・秋末に呼ぶ繁殖処理を追加した。
 
-[Issue #23](https://github.com/shige7ga/bearlife_64000/issues/23)で一生を生成する処理を統合した。[Issue #24](https://github.com/shige7ga/bearlife_64000/issues/24)の開始操作で `simulateLife` を一度呼び、プロフィールと一生の記録を保持する。[Issue #25](https://github.com/shige7ga/bearlife_64000/issues/25)では同じ記録から季節や出来事を表示する。
+[Issue #23](https://github.com/shige7ga/bearlife_64000/issues/23)で一生を生成する処理を統合した。[Issue #24](https://github.com/shige7ga/bearlife_64000/issues/24)の開始操作で `simulateLife` を一度呼び、プロフィールと一生の記録を保持する。[Issue #25](https://github.com/shige7ga/bearlife_64000/issues/25)で[表示用の場面と文章](presentation.md)を生成し、同じ記録を前後に読めるようにした。
 
 ## 変更ごとの完了確認
 
@@ -333,7 +333,7 @@ ReactではclassNameにクラス名を書く。小さなクラスを組み合わ
 
 ### 画面と確認方法
 
-[開発画面](http://localhost:5173)で「生まれる」を押し、誕生プロフィールを確認する。出生地域などの6項目はスマホで2列、`sm` 以上で3列になる。「人生を始める」から「はじまりの冬」に進み、プロフィールに戻っても同じ個体の情報が表示されることを確認する。
+[開発画面](http://localhost:5173)で「生まれる」を押し、誕生プロフィールを確認する。出生地域などの6項目はスマホで2列、`sm` 以上で3列になる。「人生を始める」で最初の場面を開き、注釈の開閉と前後移動を試す。前の場面に戻ったときに文章・点数が同じこと、最後から「人生を振り返る」へ進めることを確認する。
 
 Tailwindの共通色、見出し、ボタン、区切り線、注釈は `src/index.css`、画面ごとの配置は `src/pages/` を参照する。
 
