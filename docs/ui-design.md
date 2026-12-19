@@ -82,31 +82,4 @@ docker compose exec web npm run build
 
 ## 次の実装と未確定事項
 
-`playing` では現在位置だけを動かす。折りたたみ式の「森の豆知識と出典」は本文の後、移動ボタンの前に置く。[場面と文章の決め方](presentation.md)を参照。振り返りの集計はIssue #26で扱う。シード共有・再読み込み後の再開方法は未確定。
-
-## 旧案の素材メモ
-
-旧案の背景画と画像ロゴは現行画面から参照しない。制作時の記録を以下に残す。
-
-<details>
-<summary>旧案の背景画と冬眠穴のイラストの生成プロンプト（内蔵ツール）</summary>
-
-**forest.webp**
-
-```text
-Create a single original 16:9 wide landscape illustration asset for the full-bleed title screen of a cozy Japanese forest life game. NO TEXT, NO LOGO, NO UI, no borders. A gorgeous handcrafted 16-bit PIXEL ART scene like a highly polished indie game, clearly visible square pixels, crisp pixel clusters, limited palette, dithered details. Design specifically as the background behind a future title overlay. Centered symmetrical composition with ONE small charming Japanese black bear standing on four legs in a sunlit forest meadow, body turned slightly to the left and head facing the viewer, friendly round dark eyes with glints, cute round ears, charcoal-chocolate fur, golden rim-light, tan muzzle, unmistakable creamy white crescent on chest. Important: the whole bear is visible in the LOWER MIDDLE, exactly on central axis, top of ears at 43% of image height, feet at 71%, total height 28% of canvas. A little warm yellow butterfly hovers just to the left of his nose. Lush bright grass, a gentle winding sunlit dirt path coming down toward the viewer, delicate white daisies and ocher and pink wildflowers scattered throughout meadow; detailed shady leafy plants, ferns, red mushrooms and stones in lower corners. Magnificent old deciduous tree trunks and leafy green overhead branches frame the two outside edges like curtains. Beautiful layered pine woods in blue-green and sage, distant soft teal mountain ridges in background behind bear. Warm dappled sunlight, a few luminous pollen motes. Top middle 52% of the width and upper 39% of height MUST be spacious airy light sky, pastel light turquoise blue with cream puffy pixel clouds off to the sides. Keep upper center empty for game title to be overlaid later, no tree in center. A few leaves floating in the breeze. A bright sunny day in early summer. Rich color harmony of deep forest teal shadows, leafy greens, luminous yellow-green, sky blue, golden light. Inviting and nostalgic, charming and serene. Landscape artwork only. No letters, no title, no writing, no interface, no watermark, no humans, no clothing, no other animals, no smooth vector shapes or blurred pixels.
-```
-
-**forest-portrait.webp**
-
-```text
-Recompose the attached original game scene for a tall vertical phone portrait screen in 9:19 aspect ratio. Keep the EXACT same 16-bit Pixel Art style, same adorable Japanese black bear with round ears, bright eyes, tan muzzle, dark charcoal fur and a white chest crescent, same pose facing the yellow butterfly, morning light, sunny colors, forest atmosphere and mountains. A tall storybook composition, edge-to-edge pixel art. The entire bear is central at 60% from the top, from top of ears at 46% down to paws at 73%, and about 58% of the image's width. Keep full body and paws. Keep the landscape's two old trees just framing the left and right edges, grass, red mushrooms, white and yellow flowers either side, bright golden dirt path in the bottom 25%. TOP THIRD across most of the width should be spacious open light cyan sky center for later UI overlay, just tips of branches and leaves in the TOP CORNERS and creamy summery clouds low and to sides, mountains beyond. Preserve the brilliant light, fresh yellow-green and teal palette of the reference. Artwork only, NO TEXT NO LETTERS NO UI, no logo or frames.
-```
-
-**den.webp**
-
-```text
-A square 1:1 full-bleed original pixel art illustration, no text, no letters and no user interface. Intimate cozy close-up from inside a warm winter den in a Japanese mountain forest. The main subject is one tiny newborn Japanese black bear cub, fast asleep, curled up snuggling against the much larger furry forepaw of its mother bear. The cub has very dark charcoal brown fur with a warm golden rim light, tiny round ears, a light tan snout, small dark nose, a hint of a milky crescent under the chin, eyes fully closed, tiny tucked paws. Just the mother's dark protective paw and a bit of dark fur at one side, her face outside the frame. The little cub is the clear focal point, centered in the middle at 55 percent image height, large and readable, nestled in a bed of dry golden oak leaves. Behind, a framing dark earthen den opens to a winter blue and lavender snow-covered pine forest in the upper third with soft pale glowing daylight, a few snowflakes and golden light motes. Dreamy tranquil contrast of warm ochre, chestnut, buttery sunlight and cool blue snow outside. Highly polished indie game 16-bit pixel art, painstakingly hand-placed square pixel clusters, limited color palette, cozy charming and simple storybook mood, crisp clean shapes, beautiful environment depth. No clothes, no other cubs, no writing or symbols, no frame, no logo, no 3D, no vector, no blurry painting.
-```
-
-</details>
+`playing` では現在位置だけを動かす。折りたたみ式の「森の豆知識と出典」は本文の後、移動ボタンの前に置く。[場面と文章の決め方](presentation.md)を参照。振り返りの集計と年表は[人生の振り返り](life-review.md)を参照。シード共有・再読み込み後の再開方法は未確定。
