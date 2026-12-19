@@ -44,8 +44,9 @@ describe('クマ人生の入口', () => {
   it('タイトルと再試行の案内を描画するだけではシードを生成しない', () => {
     const generate = vi.spyOn(random, 'generateSeed')
     const title = renderToStaticMarkup(createElement(App))
-    expect(title).toContain('クマ人生')
-    expect(title).toContain('ニホンツキノワグマの人生シミュレーション')
+    expect(title).toContain('64000分の1')
+    expect(title).toContain('クマ人生シミュレーション')
+    expect(title).toContain('現在はニホンツキノワグマの人生を体験できます。')
     expect(title).toContain('生まれる')
     expect(title).toContain('1〜5分')
     expect(title).toContain('自分のペースで')

@@ -9,7 +9,7 @@
 | [common.ts](../src/types/common.ts) | `Season`、`GrowthStage`、`Activity`、`EvidenceBasis`、各種ID・キー | 季節、成長段階、活動状態、根拠の4区分、データ間の参照 |
 | [bear.ts](../src/types/bear.ts) | `Profile`、`BearState`、`Location`、`Reproduction` | 変わらない出生情報と、季節に応じて変わる所在地・家族・身体の状態 |
 | [environment.ts](../src/types/environment.ts) | `Region`、`RegionPolicy`、`Forest`、`Facility`、`AnnualEnvironment`、`ForestAttractants` | 地域の固定情報、管理方針の有効期間、春から翌冬までの環境、森ごとの誘引物 |
-| [evidence.ts](../src/types/evidence.ts) | `Source`、`Finding`、`Claim`、`Measurement`、`Case` | 書誌情報、知見に含まれる個々の主張と測定値、報道などの事例 |
+| [evidence.ts](../src/types/evidence.ts) | `Source`、`Finding`、`Claim`、`Measurement`、`Case` | 書誌情報、知見に含まれる個々の主張と測定値、対象種・発生時期・出典を持つ実例 |
 | [parameter.ts](../src/types/parameter.ts) | `Parameter`、`ParameterEntry`、`EventWeightRef` | P番号ごとの項目、単位、候補・採用の区別、任意枠の重みへの参照 |
 | [event.ts](../src/types/event.ts) | `EventDefinition`、`EventRoute`、`EventCondition`、`EventResolution`、`EventEffect` | 起こり得る出来事の経路、条件、結果、効果。複雑な処理は `EventHandler` の名前で指定 |
 | [run.ts](../src/types/run.ts) | `RunSpec`、`RunVersions` | シード、指定した初期条件、ルールやデータごとの版 |

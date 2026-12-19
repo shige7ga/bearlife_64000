@@ -18,9 +18,10 @@ export function TitleScreen({ onStart, failed }: TitleScreenProps) {
           alt=""
         />
         <h1 id="screen-title" className="game-title">
-          クマ人生
+          <span className="block">64000分の1</span>{' '}
+          <span className="game-title-subtitle">クマ人生シミュレーション</span>
         </h1>
-        <p className="subtitle">ニホンツキノワグマの人生シミュレーション</p>
+        <p className="subtitle">現在はニホンツキノワグマの人生を体験できます。</p>
       </header>
 
       <p className="introduction">

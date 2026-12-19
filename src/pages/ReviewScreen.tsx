@@ -1,4 +1,6 @@
 import bear from '../assets/forest-bear.svg'
+import { KnowledgeNote } from '../components/KnowledgeNote'
+import { sceneClaims } from '../presentation/knowledge'
 import { GameButton, TitleButton } from '../components/GameButton'
 import { eventName, stories } from '../data/stories'
 import type { GameSession } from '../gameSession'
@@ -50,7 +52,7 @@ export function ReviewScreen({
     <section className="reading-page journal">
       <header>
         <img src={bear} className="pixel-art w-32" alt="" />
-        <p className="subtitle">一頭のクマの記録</p>
+        <p className="subtitle">64000分の1{'　'}クマ人生シミュレーション</p>
         <h1 id="screen-title" className="page-title">
           人生を振り返る
         </h1>
@@ -178,6 +180,13 @@ export function ReviewScreen({
           </div>
         </details>
       </section>
+      <KnowledgeNote
+        knowledge={sceneClaims(
+          review.timeline.map((item) => item.step),
+          record,
+        )}
+        review
+      />
       {failed && <p role="alert">人生を始められませんでした。もう一度お試しください。</p>}
       <div className="grid gap-3">
         <GameButton onClick={onReplay}>もう一度、生まれる</GameButton>

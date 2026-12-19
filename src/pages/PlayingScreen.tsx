@@ -1,7 +1,6 @@
 import { GameButton } from '../components/GameButton'
 import { StatusGauge } from '../components/StatusGauge'
 import { KnowledgeNote } from '../components/KnowledgeNote'
-import { sceneClaims } from '../data/knowledge'
 import { trialLifeConfig } from '../data/lifeSimulation'
 import { eventName } from '../data/stories'
 import type { GameSession } from '../gameSession'
@@ -36,7 +35,7 @@ function family(state: SeasonSnapshot) {
 }
 export function PlayingScreen({ session, index, onMove, onReview, onProfile }: Props) {
   const { record, reading, birth } = session
-  const { season, elapsed, entries } = reading.scenes[index]
+  const { season, elapsed, entries, knowledge, notes } = reading.scenes[index]
   const { t, finish } = season
   const count = reading.scenes.length
   const last = index === count - 1
@@ -50,14 +49,11 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
       ? trialLifeConfig.initial.birthplace.region.name
       : '地域不明'
   const seasonName = getSeason(t)
-  const claims = sceneClaims(
-    entries.flatMap(({ step }) => (step.kind === 'イベント' ? [step.eventId] : [])),
-  )
   return (
     <section className="reading-page journal">
       <header>
-        <div className="flex items-baseline justify-between">
-          <span className="font-serif text-lg font-bold">クマ人生</span>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <span className="font-serif font-bold">64000分の1{'　'}クマ人生シミュレーション</span>
           <span className="note">
             場面 <b>{index + 1}</b> / {count}
           </span>
@@ -125,7 +121,11 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
         </p>
       )}
       <p className="note my-3">状況描写とセリフは創作です。</p>
-      <KnowledgeNote claims={claims} />
+      <KnowledgeNote
+        knowledge={knowledge}
+        repeated={notes.filter((note) => note.repeated).map((note) => note.id)}
+        showPoints
+      />
       <nav aria-label="場面の移動" className="my-5 flex items-center gap-4">
         <button
           className="back-button m-0 shrink-0 disabled:opacity-45"
