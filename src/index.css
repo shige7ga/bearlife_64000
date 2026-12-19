@@ -42,13 +42,19 @@
   }
 
   .game-title,
+  .game-title-subtitle {
+    display: block;
+    font-size: clamp(1.05rem, 4.2vw, 1.65rem);
+    letter-spacing: 0.05em;
+  }
+
   .page-title {
     @apply mt-4 font-serif font-bold text-ink;
     line-height: 1.4;
   }
 
   .game-title {
-    font-size: clamp(3.25rem, 12vw, 4.75rem);
+    font-size: clamp(2rem, 9vw, 4.25rem);
     letter-spacing: 0.13em;
     padding-left: 0.13em;
   }

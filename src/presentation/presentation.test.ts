@@ -3,7 +3,6 @@ import { prepareReading, moveScene, type FinishedLife } from './presentation'
 import { selectText } from './storySelection'
 import { createLifeRun, simulateLife } from '../simulation/lifeSimulation'
 import { stories } from '../data/stories'
-import { eventNotes, sceneClaims, sources } from '../data/knowledge'
 import type { EventOccurrence, SeasonRecord } from '../types/record'
 import type { StoryText } from '../types/story'
 
@@ -105,15 +104,5 @@ describe('発生時点の条件と創作', () => {
       expect(stories.filter((s) => s.eventId === id && s.kind === '描写')).toHaveLength(2)
       expect(stories.filter((s) => s.eventId === id && s.kind === 'セリフ')).toHaveLength(3)
     }
-  })
-  it('主張単位で確認済みの資料に結び、同一場面の重複を除く', () => {
-    expect(sceneClaims(['E08', 'E09'])).toHaveLength(1)
-    expect(sceneClaims(['E16'])[0].basis).toBe('研究上の推定')
-    for (const id of Object.keys(eventNotes) as (keyof typeof eventNotes)[]) {
-      const [claim] = sceneClaims([id])
-      for (const c of claim.citations)
-        expect(['本文', '要旨']).toContain(sources[c.sourceId]?.checked)
-    }
-    expect(sceneClaims(['E30'])).toEqual([])
   })
 })

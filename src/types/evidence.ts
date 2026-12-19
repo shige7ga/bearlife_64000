@@ -91,6 +91,7 @@ export interface ClaimRef {
 // 公開日・発行元・URLは各出典からたどる。ここには実際の発生時期を残す。
 export interface Case {
   readonly id: CaseId
+  readonly species: string
   readonly sourceIds: NonEmptyList<SourceId>
   readonly occurred: ReportedPeriod
   readonly place: string
