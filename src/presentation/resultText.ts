@@ -1,0 +1,41 @@
+import type { EventOccurrence, InternalStep } from '../types/record'
+
+const outcomes: Record<string, string> = {
+  mated: '交尾が成立しました。',
+  encounter: '交尾には至りませんでした。',
+  explore: '遠出をしました。',
+  alternative: '別の食べ物を見つけました。',
+  illness: '病気で体調を崩しました。',
+  accident: '事故でけがをしました。',
+  implanted: '着床が成立しました。',
+  nursed: '授乳',
+  separated: '独り立ち',
+  far: '遠くの森に定着',
+  near: '近くに定着',
+  eat: '採食',
+  denned: '入穴',
+  emerged: '出穴',
+  lowReserve: '越冬前の蓄え不足',
+}
+export function resultText(step: EventOccurrence | InternalStep) {
+  if (step.kind === '内部処理') {
+    const before = step.before.reproduction
+    const after = step.after.reproduction
+    if (before.kind === '育児' && step.reproductionResult === '子別れ')
+      return `育てた子${before.livingCount}頭が独り立ちしました。`
+    if (
+      before.kind === '育児' &&
+      (step.reproductionResult === '全頭喪失' || step.reproductionResult === '一部喪失')
+    )
+      return `育児中の子は${before.livingCount}頭から${after.kind === '育児' ? after.livingCount : 0}頭になりました。`
+    return step.after.location.kind
+  }
+  const details = step.result.details
+  if (step.eventId === 'E16' && typeof details?.bornCount === 'number')
+    return `生まれた子は${details.bornCount}頭です。`
+  if (step.eventId === 'E02' && typeof details?.siblings === 'number')
+    return details.siblings === 0
+      ? 'このクマはひとりっ子です。'
+      : `きょうだいが${details.siblings}頭います。`
+  return outcomes[step.result.key]
+}

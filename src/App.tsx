@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { startGame } from './gameSession'
 import type { GameSession } from './gameSession'
-import { GameButton, TitleButton } from './components/GameButton'
+import { ReviewScreen } from './pages/ReviewScreen'
 import { moveScene } from './presentation/presentation'
 import { BirthScreen } from './pages/BirthScreen'
 import { PlayingScreen } from './pages/PlayingScreen'
@@ -12,12 +12,14 @@ function App() {
   const [index, setIndex] = useState(0)
   const [failed, setFailed] = useState(false)
   const starting = useRef(false)
+  const replaying = useRef(false)
   const main = useRef<HTMLElement>(null)
 
   useEffect(() => {
     // 画面を切り替えたら、キーボードでも先頭から読めるようにする。
     main.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
+    if (session.screen !== 'review') replaying.current = false
   }, [session.screen, index])
 
   function begin() {
@@ -37,6 +39,21 @@ function App() {
   function returnToTitle() {
     starting.current = false
     setSession({ screen: 'title' })
+  }
+
+  function replay() {
+    if (replaying.current) return
+    replaying.current = true
+    starting.current = false
+    try {
+      setSession(startGame())
+      setIndex(0)
+      setFailed(false)
+      starting.current = true
+    } catch {
+      replaying.current = false
+      setFailed(true)
+    }
   }
 
   return (
@@ -61,17 +78,13 @@ function App() {
           onProfile={() => setSession({ ...session, screen: 'birth' })}
         />
       ) : (
-        <section className="reading-page text-center">
-          <p className="subtitle">クマ人生</p>
-          <h1 className="page-title" id="screen-title">
-            人生の振り返り
-          </h1>
-          <p className="my-8">このクマの記録を最後まで読みました。</p>
-          <GameButton back onClick={() => setSession({ ...session, screen: 'playing' })}>
-            最後の場面に戻る
-          </GameButton>
-          <TitleButton onClick={returnToTitle} />
-        </section>
+        <ReviewScreen
+          session={session}
+          failed={failed}
+          onReplay={replay}
+          onBack={() => setSession({ ...session, screen: 'playing' })}
+          onTitle={returnToTitle}
+        />
       )}
     </main>
   )

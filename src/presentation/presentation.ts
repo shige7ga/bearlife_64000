@@ -10,6 +10,7 @@ import type {
 } from '../types/record'
 import { selectText } from './storySelection'
 import type { StoryText } from '../types/story'
+import { createLifeReview } from './lifeReview'
 
 export type FinishedLife = Extract<LifeRecord, { status: '終了' }>
 export const presentationRules = {
@@ -46,6 +47,7 @@ export interface Scene {
 export interface LifeReading extends Pick<PresentationRecord, 'selections'> {
   versions: typeof presentationRules.versions
   scenes: Scene[]
+  review: ReturnType<typeof createLifeReview>
 }
 
 /** 省略する季節も含め、記録順に文章を確定してから表示枠を決める。 */
@@ -105,6 +107,7 @@ export function prepareReading(
   return {
     versions: presentationRules.versions,
     selections,
+    review: createLifeReview(record, random),
     scenes: chosen.map(({ season, entries }, i) => ({
       season,
       entries,

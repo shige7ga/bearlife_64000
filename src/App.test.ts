@@ -7,6 +7,7 @@ import { prepareReading, type FinishedLife } from './presentation/presentation'
 import { getBirthProfile, startGame } from './gameSession'
 import { BirthScreen } from './pages/BirthScreen'
 import { PlayingScreen } from './pages/PlayingScreen'
+import { ReviewScreen } from './pages/ReviewScreen'
 import { TitleScreen } from './pages/TitleScreen'
 import { createLifeRun, simulateLife } from './simulation/lifeSimulation'
 import * as random from './simulation/random'
@@ -17,6 +18,29 @@ afterEach(() => {
 
 // Nodeで各画面のHTMLを確認する。ボタン操作とフォーカス移動は実ブラウザで確認する。
 describe('クマ人生の入口', () => {
+  it('誕生した冬に終わる人生を振り返り、安全上限とは区別する', () => {
+    const record = simulateLife(createLifeRun('42', { nutrition: 0 }))
+    const session = {
+      screen: 'review' as const,
+      record,
+      birth: getBirthProfile(record),
+      reading: prepareReading(record),
+    }
+    const html = renderToStaticMarkup(
+      createElement(ReviewScreen, {
+        session,
+        failed: false,
+        onReplay: vi.fn(),
+        onBack: vi.fn(),
+        onTitle: vi.fn(),
+      }),
+    )
+    expect(html).toContain('生まれた冬に、一生を終えました')
+    expect(html).toContain('誕生から0季節経過')
+    expect(html).toContain('もう一度、生まれる')
+    expect(html).toContain('すべての出来事を見る')
+    expect(html).not.toContain('安全上限に達した')
+  })
   it('タイトルと再試行の案内を描画するだけではシードを生成しない', () => {
     const generate = vi.spyOn(random, 'generateSeed')
     const title = renderToStaticMarkup(createElement(App))
