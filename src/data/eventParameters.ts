@@ -66,6 +66,8 @@ export const trialEventParameters: EventParameters = {
     'P22.E31': { kind: '重み', unit: '相対値', status: '暫定', candidate: 1 },
     'P22.E32': { kind: '重み', unit: '相対値', status: '暫定', candidate: 0.5 },
     'P22.poorMastFactor': { kind: '倍率', unit: '倍', status: '暫定', candidate: 2 },
+    'P23.E27': { kind: '重み', unit: '相対値', status: '暫定', candidate: 5 },
+    'P23.E28': { kind: '重み', unit: '相対値', status: '暫定', candidate: 0.2 },
     'P23.displayAfter': { kind: '閾値', unit: '季節', status: '暫定', candidate: 2 },
     'P24.minCondition': { kind: '閾値', unit: '点', status: '暫定', candidate: 40 },
     'P24.matingChance': { kind: '確率', unit: '0〜1', status: '暫定', candidate: 0.75 },

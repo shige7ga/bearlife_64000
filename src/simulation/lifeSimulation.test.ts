@@ -192,11 +192,13 @@ describe('移動と終了', () => {
 
   it('前季の予約は状態更新の前に反映し、その後は持ち越さない', () => {
     const sim = beforeSeason(2)
-    const config = {
-      ...sim.config,
-      facilities: [{ id: 'A-zoo', kind: '園', regionId: sim.record.forests[0].regionId }] as const,
-    }
-    const next = advanceLifeSeason({ ...sim, config, state: { ...sim.state, moveNext } })
+    const location = {
+      kind: '保護',
+      facilityId: 'A-care',
+      enteredAt: 1,
+      returnForestId: sim.record.forests[0].id,
+    } as const
+    const next = advanceLifeSeason({ ...sim, state: { ...sim.state, location, moveNext } })
     const summer = next.record.seasons[2]
     expect(summer.steps[0]).toMatchObject({ action: '移動', before: { moveNext } })
     expect(summer.finish.location).toEqual({ ...moveNext, enteredAt: 2 })

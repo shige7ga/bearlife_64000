@@ -26,13 +26,21 @@ export interface LifeConfig {
 
 // 暫定値の調整時は parameterVersion、イベント定義・有効一覧の変更時は eventVersion も更新する。
 export const trialLifeConfig: LifeConfig = {
-  parameterVersion: 'life-trial-v2',
-  eventVersion: 'wild-events-v2',
+  parameterVersion: 'life-trial-v3',
+  eventVersion: 'life-events-v3',
   initial: trialInitialConfig,
   growth: trialGrowthConfig,
   environment: trialEnvironmentConfig,
   condition: trialBearConditionConfig,
   lottery: trialLottery,
   survival: trialSurvivalConfig,
-  facilities: [{ id: 'A-care', kind: '保護先', regionId: trialInitialConfig.birthplace.region.id }],
+  facilities: [
+    { id: 'A-care', kind: '保護先', regionId: trialInitialConfig.birthplace.region.id },
+    {
+      id: 'A-zoo',
+      kind: '園',
+      name: 'こもれびの丘動物園',
+      regionId: trialInitialConfig.birthplace.region.id,
+    },
+  ],
 }

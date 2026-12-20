@@ -20,6 +20,7 @@ const outcomes: Record<string, string> = {
   released: '学習放獣で野生に戻りました。',
   seenAgain: '里の近くで再び目撃されました。',
   admitted: '保護施設に移りました。',
+  known: 'このクマの顔を覚え、会いに来る人ができました（創作）。',
   removed: 'この環境年度の誘引物がなくなりました。',
   lowReserve: '越冬前の蓄え不足',
 }
@@ -36,6 +37,8 @@ export function resultText(step: EventOccurrence | InternalStep) {
       return `育児中の子は${before.livingCount}頭から${after.kind === '育児' ? after.livingCount : 0}頭になりました。`
     if (step.before.location.kind === '保護' && step.after.location.kind === '野生')
       return '治療後、保護される前に暮らしていた森へ戻りました。'
+    if (step.action === '移動' && step.after.location.kind === '園')
+      return '治療を終え、動物園へ移りました。'
     return step.after.location.kind
   }
   const details = step.result.details

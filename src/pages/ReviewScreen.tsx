@@ -43,13 +43,15 @@ export function ReviewScreen({
       : (familyTitles[entry.step.reproductionResult!] ??
           (entry.step.before.location.kind === '保護' && entry.step.after.location.kind === '野生'
             ? '野生への復帰'
-            : '暮らす場所の変化'))
+            : entry.step.after.location.kind === '園'
+              ? '動物園への入園'
+              : '暮らす場所の変化'))
   }
   const ending =
     record.ending.kind === '死亡'
       ? t === 0
         ? '生まれた冬に、一生を終えました。'
-        : `${getAge(t)}歳の${getSeason(t)}、一生を終えました。`
+        : `${getAge(t)}歳の${getSeason(t)}、${lastLocation?.kind === '園' ? '動物園で' : ''}一生を終えました。`
       : 'シミュレーションの安全上限に達したため、ここで観察を終えました。'
   return (
     <section className="reading-page journal">
@@ -75,7 +77,11 @@ export function ReviewScreen({
         </p>
         <p>
           最後に暮らした場所{' '}
-          {lastLocation?.kind === '野生' ? `森 ${lastLocation.forestId}` : lastLocation?.kind}
+          {lastLocation?.kind === '野生'
+            ? `森 ${lastLocation.forestId}`
+            : lastLocation?.kind === '園'
+              ? '動物園'
+              : lastLocation?.kind}
         </p>
         <p>
           {review.timeline.some(
@@ -125,19 +131,26 @@ export function ReviewScreen({
         {(review.appearances > 0 ||
           review.captures > 0 ||
           review.releases > 0 ||
-          review.protected ||
-          review.zoo) && (
+          review.protected) && (
           <p>
             出没 {review.appearances}回 · 捕獲 {review.captures}回 · 学習放獣 {review.releases}回
             {review.captures > 0 &&
               `（管理目的 ${review.managementCaptures}回・錯誤 ${review.incidentalCaptures}回・うち再捕獲 ${review.recaptures}回）`}
             {` · 保護 ${review.careAdmissions}回 · 治療後の野生復帰 ${review.careReturns}回`}
-            {review.zoo && ` · 園で${review.zooSeasons}季節`}
-            {review.becamePopular && ' · 人気者になった'}
           </p>
         )}
-        <p className="note">動物園での生活は今後追加予定です。</p>
       </section>
+      {review.zooEnteredAt !== undefined && (
+        <section className="my-8">
+          <h2 className="text-xl font-semibold">動物園での暮らし</h2>
+          {reading.zooName && <p>飼育名「{reading.zooName}」（創作）</p>}
+          <p>
+            {getAge(review.zooEnteredAt)}歳の{getSeason(review.zooEnteredAt)}に入園 · 園で
+            {review.zooSeasons}季節
+          </p>
+          {review.becamePopular && <p>来園者の人気者になりました（創作）。</p>}
+        </section>
+      )}
       <section className="my-8">
         <h2 className="text-xl font-semibold">心に残る場面</h2>
         {highlight && (

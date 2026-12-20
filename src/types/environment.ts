@@ -40,6 +40,7 @@ export interface Forest {
 
 export interface Facility {
   readonly id: FacilityId
+  readonly name?: string
   readonly kind: '保護先' | '園'
   readonly regionId: RegionId
 }

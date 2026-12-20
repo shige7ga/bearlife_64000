@@ -105,6 +105,17 @@ export const sources: Partial<Record<SourceId, Source>> = {
     checkedAt: '2026-12-20',
     notes: '2003〜2007年の兵庫県での過去の管理事例。',
   },
+  S11: {
+    id: 'S11',
+    type: '施設の記録',
+    title: 'ニホンツキノワグマの「クマキチ」が死亡しました',
+    authors: ['大宮公園小動物園'],
+    published: '2021-06-01',
+    url: 'https://www.parks.or.jp/omiyazoo/guide/002/002117.html',
+    checked: '本文',
+    checkedAt: '2026-12-20',
+    notes: '保護された個体の飼育、遊具や水浴び、健康管理についての園の記録。',
+  },
   S18: {
     id: 'S18',
     type: '公的資料',
@@ -535,6 +546,22 @@ export const findings: Finding[] = [
         limits: '掲載時点の福島県の案内です。ゲーム内には受入可能な架空の施設を設定しています。',
         use: '保護・治療',
       },
+      {
+        key: 'zooCare',
+        text: '大宮公園小動物園では、和歌山県で保護されたニホンツキノワグマを死ぬまで飼育しました。園は、タイヤ遊びや水浴びの様子、食欲が落ちた際の投薬治療を記録しています。',
+        basis: '科学的事実',
+        subjects: { species: mvpSpecies, setting: '飼育', sample: '保護後に飼育されたオス1頭' },
+        scope: {
+          ...domestic,
+          region: '埼玉県の園（保護地は和歌山県）',
+          period: { from: '1999', to: '2021-06' },
+          sex: 'オス',
+        },
+        citations: [{ sourceId: 'S11', locator: '飼育担当者による個体の記録' }],
+        limits:
+          '特定の園と個体の記録です。入園の割合、飼育下の平均寿命、来園者の反応の一般的な頻度は分かりません。',
+        use: '遊具、水浴び、給餌、健康管理を描く際の背景',
+      },
     ],
   },
 ]
@@ -588,12 +615,26 @@ export const eventNotes: Partial<Record<EventId, readonly EventNote[]>> = {
   E24: [{ findingId: 'B14', key: 'release' }],
   E25: [{ findingId: 'B14', key: 'release' }],
   E26: [{ findingId: 'B15', key: 'care' }],
+  E27: [{ findingId: 'B15', key: 'zooCare' }],
+  E28: [{ findingId: 'B15', key: 'zooCare' }],
   E30: [{ findingId: 'B14', key: 'outcomes', route: 'end', result: 'death' }],
   E31: [{ findingId: 'B13', key: 'attractants' }],
-  E32: [{ findingId: 'B11', key: 'injury' }],
+  E32: [
+    { findingId: 'B11', key: 'injury', route: 'injury' },
+    { findingId: 'B15', key: 'zooCare', route: 'zooInjury' },
+  ],
 }
 
 export const cases: readonly Case[] = [
+  {
+    id: 'C-omiya-rescue',
+    species: mvpSpecies,
+    sourceIds: ['S11'],
+    occurred: { from: '1999', to: '2021-06-01' },
+    place: '大宮公園小動物園（埼玉）',
+    summary: '和歌山県で保護されたクマキチが、同園で生涯の残りを過ごしました。',
+    limits: '特定の個体の事例です。ゲームの園、名前、個体の経験は創作です。',
+  },
   {
     id: 'C-ueno-winter',
     species: mvpSpecies,
@@ -615,6 +656,7 @@ export const cases: readonly Case[] = [
 ]
 export const eventCases: Partial<Record<EventId, readonly CaseId[]>> = {
   E16: ['C-ueno-winter'],
+  E27: ['C-omiya-rescue'],
   E29: ['C-shikoku-camera'],
 }
 
@@ -630,7 +672,9 @@ export const gameAssumptions = {
 
   P28: '出没の直後に、管理目的で捕獲されるかを抽選します。',
   P30: '捕獲後の処遇はゲーム用の重みで選びます。保護先の受入条件も確認します。',
-  P19: '保護された季節の次から、治療と休養によりゲーム内の栄養点・健康点を更新します。',
+  P19: '保護では翌季から治療の点数を加えます。園では入園初季から飼育生活に応じた栄養点・健康点を使います。',
+  P23: '園で丸2季節を過ごすと展示中とみなし、人気者になる創作イベントが候補に入ります。',
+  P31: '保護後の野生復帰と入園は、条件を満たした個体にゲーム用の重み9対1を使います。実際の入園割合は不明です。',
   P34: '安全上限はシミュレーションを終了するための設定です。',
 }
 export const eventAssumptions: Partial<Record<EventId, readonly (keyof typeof gameAssumptions)[]>> =
@@ -650,6 +694,8 @@ export const eventAssumptions: Partial<Record<EventId, readonly (keyof typeof ga
     E24: ['P30'],
     E25: ['P28'],
     E26: ['P19'],
+    E27: ['P19', 'P31'],
+    E28: ['P23'],
     E30: ['P30'],
     E32: ['P18'],
   }

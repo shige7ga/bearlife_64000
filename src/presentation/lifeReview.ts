@@ -18,6 +18,8 @@ export function createLifeReview(record: FinishedLife, random: Random) {
   const locationKinds = new Set([record.seasons[0].start.location.kind])
   let careReturns = 0
   let recaptures = 0
+  let zooEnteredAt: number | undefined
+  let zooSeasons = 0
   let firstChildSeparation = false
   let encounters = 0,
     matings = 0,
@@ -28,6 +30,10 @@ export function createLifeReview(record: FinishedLife, random: Random) {
   for (const season of record.seasons) {
     if (season.start.location.kind === '野生') forests.add(season.start.location.forestId)
     if (season.finish.location.kind === '野生') forests.add(season.finish.location.forestId)
+    if (season.finish.location.kind === '園' && season.survival !== '上限で判定なし') {
+      zooEnteredAt ??= season.finish.location.enteredAt
+      zooSeasons++
+    }
     for (const step of season.steps) {
       const newLocation =
         step.before.location.kind !== step.after.location.kind &&
@@ -125,10 +131,8 @@ export function createLifeReview(record: FinishedLife, random: Random) {
     careAdmissions: counts.get('E26') ?? 0,
     careReturns,
     protected: locationKinds.has('保護'),
-    zooSeasons: record.seasons.filter(
-      (season) => season.start.location.kind === '園' && season.survival !== '上限で判定なし',
-    ).length,
-    zoo: locationKinds.has('園'),
+    zooSeasons,
+    zooEnteredAt,
     becamePopular: seen.has('E28'),
   }
 }

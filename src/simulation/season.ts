@@ -42,14 +42,16 @@ function surroundings(location: Location, forests: readonly Forest[], config: Li
 function applyMove(input: SeasonProgress, forests: readonly Forest[], config: LifeConfig) {
   const { moveNext, ...state } = input.state
   if (!moveNext) return input
+  if (state.location.kind !== '保護') throw new Error('移動予約は保護中にのみ実行できます')
   const location = moveNext.kind === '園' ? { ...moveNext, enteredAt: state.t } : moveNext
   const place = surroundings(location, forests, config)
   if (location.kind === '野生' ? !place.forest : place.facility?.kind !== '園') {
     throw new Error('移動予約の行き先が未登録です')
   }
+  const environment = location.kind === '園' ? { annual: undefined, attractants: undefined } : {}
   return recordInternal(
     input,
-    { ...input, ...place, state: { ...state, location } },
+    { ...input, ...place, ...environment, state: { ...state, location } },
     '開始',
     '移動',
   )
@@ -75,7 +77,8 @@ function updateBody(
       parentOrder: input.order - 1,
     })
   }
-  const family = updateFamily(life, current, lottery)
+  const family =
+    current.state.location.kind === '園' ? current : updateFamily(life, current, lottery)
   const next = { ...family, state: { ...family.state, nutrition, health } }
   return recordInternal(family, next, '季節更新', '季節更新')
 }
@@ -90,11 +93,23 @@ function progressSeason(simulation: LifeSimulation, input: SeasonProgress) {
     ...moved,
     activity: moved.state.location.kind !== '野生' ? '対象外' : season === '冬' ? '冬眠' : '活動',
   }
-  const milestones = applyMilestones(life, active, config, input.state.location.kind === '野生')
+  const location = moved.state.location
+  const milestones =
+    location.kind === '園'
+      ? active
+      : applyMilestones(life, active, config, input.state.location.kind === '野生')
   let current = updateBody(life, milestones, lottery, condition)
   if (isConditionDepleted(current.state)) return { current, optionalSlot: '対象外' as const }
 
-  if (season === '冬') current = resolveBirth(life, current, lottery)
+  if (location.kind === '園' && location.enteredAt === moved.state.t) {
+    current = recordEvent(current, current, '節目', {
+      eventId: 'E27',
+      routeKey: 'arrival',
+      result: { key: 'care' },
+    })
+    return { current, optionalSlot: '対象外' as const }
+  }
+  if (location.kind === '野生' && season === '冬') current = resolveBirth(life, current, lottery)
   const eligibleForCare = !!findCareFacility(current, config.facilities, lottery.parameters)
   // 野生に戻った個体は次の保護の候補になれる。
   const eventInput = {
@@ -104,7 +119,12 @@ function progressSeason(simulation: LifeSimulation, input: SeasonProgress) {
   }
   const selection = drawOptionalEvent(life, eventInput, lottery)
   current = resolveOptionalEvent(life, eventInput, selection, lottery, condition, config.facilities)
-  if (season === '秋' && !current.capture && !isConditionDepleted(current.state)) {
+  if (
+    season === '秋' &&
+    current.state.location.kind === '野生' &&
+    !current.capture &&
+    !isConditionDepleted(current.state)
+  ) {
     current = resolveImplantation(life, current, lottery)
   }
   return { current, optionalSlot: selection.optionalSlot }
@@ -164,7 +184,8 @@ export function advanceLifeSeason(simulation: LifeSimulation, humanDeath = false
       ? '人為死'
       : resolveSurvival(life, current, config.survival, humanDeath)
     if (!current.capture) current = recordInternal(current, current, '生存判定', '生存判定')
-    if (!cause) current = reserveCareExit(life, current, config.lottery.parameters)
+    if (!cause)
+      current = reserveCareExit(life, current, config.lottery.parameters, config.facilities)
     if (cause) ending = { kind: '死亡', cause, recordKey: { t, order: current.order } }
   }
 
