@@ -109,16 +109,46 @@ describe('任意枠', () => {
 
 describe('試作データ・重みと再現性', () => {
   it.each([
-    [9, 'E05'],
-    [10, 'E06'],
-    [11, 'E09'],
-  ] as const)('事業区域ではt=%iの%sとE32に錯誤捕獲が加わる', (t, id) => {
+    [9, ['E05']],
+    [10, ['E06', 'E07']],
+    [11, ['E09']],
+  ] as const)('事業区域ではt=%iの採食とE32に錯誤捕獲が加わる', (t, meals) => {
     expect(collectCandidates(at(t), trialLottery).candidates).toMatchObject([
-      { eventId: id },
+      ...meals.map((eventId) => ({ eventId })),
       { eventId: 'E23' },
       { eventId: 'E32' },
       { kind: '静かな季節' },
     ])
+  })
+  it('E07は夏に活動する野生個体に重み3で加わり、他の季節や施設では候補外になる', () => {
+    const summer = at(10)
+    expect(drawOptionalEvent(() => 3 / 10.7, summer, trialLottery)).toMatchObject({
+      eventId: 'E07',
+      routeKey: 'fruit',
+      candidates: expect.arrayContaining([
+        { kind: 'イベント', eventId: 'E07', routeKey: 'fruit', baseWeight: 3, weight: 3 },
+      ]),
+    })
+    const care: EventInput = {
+      ...summer,
+      activity: '対象外',
+      state: {
+        ...summer.state,
+        location: { kind: '保護', facilityId: 'A-care', enteredAt: 9, returnForestId: 'F-next' },
+      },
+    }
+    for (const input of [
+      at(9),
+      at(11),
+      at(12),
+      { ...summer, activity: '冬眠' as const },
+      care,
+      inZoo(14),
+    ]) {
+      expect(collectCandidates(input, trialLottery).candidates).not.toContainEqual(
+        expect.objectContaining({ eventId: 'E07' }),
+      )
+    }
   })
   it('豊作ではE08、豊凶が不明ならE08とE09は両方除外する', () => {
     expect(

@@ -53,6 +53,19 @@ export const trialEvents: readonly EventDefinition[] = [
   },
   {
     ...common,
+    id: 'E07',
+    name: '熟した果実を探す',
+    summary: '夏の森で熟した果実を見つけて食べる',
+    category: '採食',
+    routes: [
+      { ...optional, key: 'fruit', weight: 'P21.E07', when: [{ ...active, season: ['夏'] }] },
+    ],
+    resolution: meal,
+    findingIds: ['B05'],
+    sourceIds: ['S06'],
+  },
+  {
+    ...common,
     id: 'E08',
     name: 'ドングリの秋',
     summary: '秋に堅果を食べる',
@@ -406,6 +419,7 @@ export const trialLottery = {
   enabledIds: [
     'E05',
     'E06',
+    'E07',
     'E08',
     'E09',
     'E14',

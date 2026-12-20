@@ -26,8 +26,8 @@ export interface LifeConfig {
 
 // 暫定値の調整時は parameterVersion、イベント定義・有効一覧の変更時は eventVersion も更新する。
 export const trialLifeConfig: LifeConfig = {
-  parameterVersion: 'life-trial-v3',
-  eventVersion: 'life-events-v3',
+  parameterVersion: 'life-trial-v4',
+  eventVersion: 'life-events-v4',
   initial: trialInitialConfig,
   growth: trialGrowthConfig,
   environment: trialEnvironmentConfig,

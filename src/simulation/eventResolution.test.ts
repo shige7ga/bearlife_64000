@@ -56,6 +56,24 @@ describe('任意枠の結果と記録', () => {
   })
 
   it.each([
+    [69, 73],
+    [70, 70],
+  ])('E07の採食は栄養%dから%dになり、結果の追加抽選はしない', (nutrition, expected) => {
+    const summer = { ...input, state: { ...input.state, t: 10, nutrition } }
+    const selection = drawOptionalEvent(() => 3 / 10.7, summer, lottery)
+    const next = resolveOptionalEvent(noDraw, summer, selection, lottery, condition)
+    expect(next.history[0].steps).toMatchObject([
+      {
+        eventId: 'E07',
+        routeKey: 'fruit',
+        result: { key: 'eat' },
+        before: { nutrition },
+        after: { nutrition: expected, health: 60 },
+      },
+    ])
+  })
+
+  it.each([
     [0, 0.499, 'E09', 'alternative', 56, 60],
     [0, 0.5, 'E09', 'explore', 50, 60],
     [0.6, 0.499, 'E32', 'accident', 50, 36],

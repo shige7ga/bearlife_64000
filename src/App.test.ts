@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { trialLifeConfig } from './data/lifeSimulation'
 import { prepareReading, type FinishedLife } from './presentation/presentation'
+import * as storySelection from './presentation/storySelection'
 import { getBirthProfile, startGame } from './gameSession'
 import { BirthScreen } from './pages/BirthScreen'
 import { PlayingScreen } from './pages/PlayingScreen'
@@ -124,6 +125,38 @@ function renderScene(record: FinishedLife, index: number) {
 }
 
 describe('観察記録の表示', () => {
+  it('前の場面に戻ったときや振り返りを表示した後も、開始時に選んだ文章を使う', () => {
+    vi.spyOn(random, 'generateSeed').mockReturnValue('3')
+    const choose = vi.spyOn(storySelection, 'selectText')
+    const session = startGame()
+    const count = choose.mock.calls.length
+    expect(count).toBeGreaterThan(0)
+    const show = (index: number) =>
+      renderToStaticMarkup(
+        createElement(PlayingScreen, {
+          session: { ...session, screen: 'playing' },
+          index,
+          onMove: vi.fn(),
+          onReview: vi.fn(),
+          onProfile: vi.fn(),
+        }),
+      )
+    const first = show(0)
+    expect(show(1)).not.toBe(first)
+    expect(show(0)).toBe(first)
+    renderToStaticMarkup(
+      createElement(ReviewScreen, {
+        session: { ...session, screen: 'review' },
+        failed: false,
+        onReplay: vi.fn(),
+        onBack: vi.fn(),
+        onTitle: vi.fn(),
+      }),
+    )
+    expect(show(0)).toBe(first)
+    expect(choose).toHaveBeenCalledTimes(count)
+  })
+
   it('イベント前後の実差だけを表示し、ゲージには同季の終了値を使う', () => {
     const life = simulateLife(createLifeRun('3'))
     const season = life.seasons[1]

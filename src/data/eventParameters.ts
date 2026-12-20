@@ -55,6 +55,7 @@ export const trialEventParameters: EventParameters = {
     'P20.quietWeight': { kind: '重み', unit: '相対値', status: '暫定', candidate: 4 },
     'P21.E05': { kind: '重み', unit: '相対値', status: '暫定', candidate: 6 },
     'P21.E06': { kind: '重み', unit: '相対値', status: '暫定', candidate: 3 },
+    'P21.E07': { kind: '重み', unit: '相対値', status: '暫定', candidate: 3 },
     'P21.E08': { kind: '重み', unit: '相対値', status: '暫定', candidate: 6 },
     'P21.E09': { kind: '重み', unit: '相対値', status: '暫定', candidate: 6 },
     'P21.E14': { kind: '重み', unit: '相対値', status: '暫定', candidate: 10 },
