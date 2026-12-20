@@ -58,6 +58,7 @@ React・TypeScript・Viteを使い、Docker Composeで開発しています。**
 | [docs/initial-profile.md](docs/initial-profile.md) | Issue #18の初期プロフィール生成、試作用設定、固定シードの例とテスト |
 | [docs/time.md](docs/time.md) | Issue #19の季節の進め方、年齢・成長段階・環境年度の判定とテスト |
 | [docs/event-lottery.md](docs/event-lottery.md) | Issue #20の条件付きイベント抽選、候補と除外理由の確認、試作イベントの追加方法 |
+| [docs/simulation-validation.md](docs/simulation-validation.md) | Issue #32の1万頭の基準結果、検証コマンド、研究との比較 |
 | [docs/bear-condition.md](docs/bear-condition.md) | Issue #21の栄養・健康の更新順、季節・生活環境ごとの計算、イベントの効果と検証例 |
 | [docs/reproduction.md](docs/reproduction.md) | Issue #22の出会い・交尾・着床・出産・育児・子別れの処理順、記録と使用例 |
 | [docs/life-simulation.md](docs/life-simulation.md) | Issue #23の一生の生成方法、記録の読み方、1,000頭の試験結果 |
