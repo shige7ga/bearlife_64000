@@ -14,6 +14,7 @@ import { recordEvent, recordInternal, seasonSnapshot } from './seasonHistory'
 import type { SeasonProgress } from './seasonHistory'
 import { isSafetyLimit, resolveSurvival } from './survival'
 import { advanceSeason, getSeason } from './time'
+import { findCareFacility, reserveCareExit } from './wildlifeCare'
 
 /** 生成中だけ使う。画面に渡す記録には乱数生成器を入れない。 */
 export interface LifeSimulation {
@@ -94,9 +95,16 @@ function progressSeason(simulation: LifeSimulation, input: SeasonProgress) {
   if (isConditionDepleted(current.state)) return { current, optionalSlot: '対象外' as const }
 
   if (season === '冬') current = resolveBirth(life, current, lottery)
-  const selection = drawOptionalEvent(life, current, lottery)
-  current = resolveOptionalEvent(life, current, selection, lottery, condition)
-  if (season === '秋' && !isConditionDepleted(current.state)) {
+  const eligibleForCare = !!findCareFacility(current, config.facilities, lottery.parameters)
+  // 野生に戻った個体は次の保護の候補になれる。
+  const eventInput = {
+    ...current,
+    eligibleForCare,
+    repeatEligibility: { E26: current.state.location.kind === '野生' },
+  }
+  const selection = drawOptionalEvent(life, eventInput, lottery)
+  current = resolveOptionalEvent(life, eventInput, selection, lottery, condition, config.facilities)
+  if (season === '秋' && !current.capture && !isConditionDepleted(current.state)) {
     current = resolveImplantation(life, current, lottery)
   }
   return { current, optionalSlot: selection.optionalSlot }
@@ -108,11 +116,13 @@ function recordEnding(input: SeasonProgress, ending: LifeEnding) {
   const details: Record<string, string> = {}
   if (ending.kind === '死亡') {
     details.cause = ending.cause
+    if (input.capture) details.reason = input.capture.location.reason
     if (state.reproduction.kind === '育児') details.cubs = 'その後は不明'
   }
-  return recordEvent(input, { ...input, state, status: '終了' }, '終了', {
+  return recordEvent(input, { ...input, state, capture: undefined, status: '終了' }, '終了', {
     eventId: ending.cause === '人為死' ? 'E30' : 'E19',
     routeKey: 'end',
+    parentOrder: input.capture?.order,
     result: { key: ending.kind === '死亡' ? 'death' : 'limit', details },
   })
 }
@@ -150,8 +160,11 @@ export function advanceLifeSeason(simulation: LifeSimulation, humanDeath = false
       current = result.current
       optionalSlot = result.optionalSlot
     }
-    const cause = resolveSurvival(life, current, config.survival, humanDeath)
-    current = recordInternal(current, current, '生存判定', '生存判定')
+    const cause = current.capture
+      ? '人為死'
+      : resolveSurvival(life, current, config.survival, humanDeath)
+    if (!current.capture) current = recordInternal(current, current, '生存判定', '生存判定')
+    if (!cause) current = reserveCareExit(life, current, config.lottery.parameters)
     if (cause) ending = { kind: '死亡', cause, recordKey: { t, order: current.order } }
   }
 

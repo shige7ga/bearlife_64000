@@ -1,4 +1,5 @@
 import type { BearConditionConfig } from '../data/bearCondition'
+import type { Facility } from '../types/environment'
 import type { EventParameters } from '../data/eventParameters'
 import type { EventEffect, EventResolution, Outcome } from '../types/event'
 import { applyConditionEffects, isConditionDepleted } from './bearCondition'
@@ -9,7 +10,8 @@ import type { Random } from './random'
 import { resolveEncounter } from './reproduction'
 import type { ReproductionInput } from './reproduction'
 import { getSeasonContext } from './seasonContext'
-import { recordEvent } from './seasonHistory'
+import { recordEvent, type SeasonProgress } from './seasonHistory'
+import { admitToCare, findCareFacility, resolveCapture } from './wildlifeCare'
 
 function chooseOutcome(
   life: Random,
@@ -61,7 +63,8 @@ export function resolveOptionalEvent(
   selection: LotteryResult,
   lottery: LotteryConfig,
   condition: BearConditionConfig,
-): ReproductionInput {
+  facilities: readonly Facility[] = [],
+): SeasonProgress {
   if (
     input.status === '終了' ||
     isConditionDepleted(input.state) ||
@@ -85,11 +88,26 @@ export function resolveOptionalEvent(
     // E14の専用処理は交尾の成否判定と記録の両方を行う。
     if (eventId === 'E14' && resolution.handler === 'mate')
       return resolveEncounter(life, input, selection, lottery)
+    if (eventId === 'E23' && resolution.handler === 'capture')
+      return resolveCapture(life, input, eventId, facilities, lottery.parameters)
+    if (eventId === 'E26' && resolution.handler === 'admit') {
+      const facility = findCareFacility(input, facilities, lottery.parameters)
+      if (facility) return admitToCare(input, facility)
+      throw new Error('受入条件を満たす保護先がありません')
+    }
     throw new Error(`任意枠の専用処理が未実装です: ${eventId}`)
   }
 
   const outcome =
     resolution.kind === '固定' ? resolution : chooseOutcome(life, resolution, lottery.parameters)
   const next = applyEffects(input, outcome.effects, condition)
-  return recordEvent(input, next, '任意枠', { eventId, routeKey, result: { key: outcome.key } })
+
+  const resolved = recordEvent(input, next, '任意枠', {
+    eventId,
+    routeKey,
+    result: { key: outcome.key },
+  })
+  return eventId === 'E20' || eventId === 'E25'
+    ? resolveCapture(life, resolved, eventId, facilities, lottery.parameters)
+    : resolved
 }

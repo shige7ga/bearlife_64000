@@ -16,6 +16,8 @@ export function createLifeReview(record: FinishedLife, random: Random) {
   const seen = new Set<string>()
   const highlights: RecordKey[] = []
   const locationKinds = new Set([record.seasons[0].start.location.kind])
+  let careReturns = 0
+  let recaptures = 0
   let firstChildSeparation = false
   let encounters = 0,
     matings = 0,
@@ -35,6 +37,12 @@ export function createLifeReview(record: FinishedLife, random: Random) {
       for (const state of [step.before, step.after]) {
         if (state.location.kind === '野生') forests.add(state.location.forestId)
       }
+      const returned =
+        step.kind === '内部処理' &&
+        step.action === '移動' &&
+        step.before.location.kind === '保護' &&
+        step.after.location.kind === '野生'
+      if (returned) careReturns++
       const key = { t: season.t, order: step.order }
       if (newLocation) highlights.push(key)
       if (step.kind === 'イベント') {
@@ -50,6 +58,11 @@ export function createLifeReview(record: FinishedLife, random: Random) {
           step,
           important: first || step.eventId === 'E19' || step.eventId === 'E30',
         })
+        if (
+          (step.eventId === 'E22' || step.eventId === 'E23') &&
+          step.result.details?.recapture === true
+        )
+          recaptures++
         if (step.eventId === 'E14') {
           encounters++
           if (step.result.key === 'mated') matings++
@@ -61,6 +74,7 @@ export function createLifeReview(record: FinishedLife, random: Random) {
         }
       } else if (
         newLocation ||
+        returned ||
         step.reproductionResult === '子別れ' ||
         step.reproductionResult === '一部喪失' ||
         step.reproductionResult === '全頭喪失'
@@ -69,7 +83,8 @@ export function createLifeReview(record: FinishedLife, random: Random) {
         const after = step.after.reproduction
         if (before.kind === '育児') {
           if (step.reproductionResult === '子別れ') separated += before.livingCount
-          else lost += before.livingCount - (after.kind === '育児' ? after.livingCount : 0)
+          else if (step.reproductionResult === '全頭喪失' || step.reproductionResult === '一部喪失')
+            lost += before.livingCount - (after.kind === '育児' ? after.livingCount : 0)
         }
         timeline.push({ key, step, important: true })
         if (step.reproductionResult === '子別れ' && !firstChildSeparation) {
@@ -104,6 +119,11 @@ export function createLifeReview(record: FinishedLife, random: Random) {
     appearances: (counts.get('E20') ?? 0) + (counts.get('E25') ?? 0),
     captures: (counts.get('E22') ?? 0) + (counts.get('E23') ?? 0),
     releases: counts.get('E24') ?? 0,
+    managementCaptures: counts.get('E22') ?? 0,
+    incidentalCaptures: counts.get('E23') ?? 0,
+    recaptures,
+    careAdmissions: counts.get('E26') ?? 0,
+    careReturns,
     protected: locationKinds.has('保護'),
     zooSeasons: record.seasons.filter(
       (season) => season.start.location.kind === '園' && season.survival !== '上限で判定なし',

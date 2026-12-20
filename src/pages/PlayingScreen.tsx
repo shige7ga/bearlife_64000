@@ -85,7 +85,9 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
               ? eventName(step.eventId)
               : step.reproductionResult
                 ? familyTitles[step.reproductionResult]
-                : '暮らす場所の変化'
+                : step.before.location.kind === '保護' && step.after.location.kind === '野生'
+                  ? '野生への復帰'
+                  : '暮らす場所の変化'
           const result = resultText(step)
           return (
             <article key={step.order}>
