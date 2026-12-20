@@ -1,5 +1,5 @@
-import sleepingCub from '../assets/sleeping-cub.svg'
 import { GameButton, TitleButton } from '../components/GameButton'
+import { PixelArt } from '../components/PixelArt'
 import { StatusGauge } from '../components/StatusGauge'
 import type { BirthProfile } from '../gameSession'
 
@@ -22,7 +22,7 @@ export function BirthScreen({ birth, onContinue, onTitle }: BirthScreenProps) {
   return (
     <section className="reading-page">
       <header className="text-center">
-        <img src={sleepingCub} width="144" height="66" alt="" className="pixel-art w-32 sm:w-36" />
+        <PixelArt id="sleepingCub" className="w-32 sm:w-36" />
         <h1 className="page-title" id="screen-title">
           {birth.season}の森に生まれました
         </h1>

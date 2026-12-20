@@ -1,9 +1,11 @@
 import { GameButton } from '../components/GameButton'
 import { StatusGauge } from '../components/StatusGauge'
 import { KnowledgeNote } from '../components/KnowledgeNote'
+import { PixelArt, SceneIllustration } from '../components/PixelArt'
 import { trialLifeConfig } from '../data/lifeSimulation'
 import { eventName } from '../data/stories'
 import type { GameSession } from '../gameSession'
+import { lifeIllustration, sceneEventIcon } from '../presentation/illustration'
 import { familyTitles } from '../presentation/presentation'
 import { getAge, getSeason } from '../simulation/time'
 import { resultText } from '../presentation/resultText'
@@ -53,6 +55,8 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
       ? trialLifeConfig.initial.birthplace.region.name
       : '地域不明'
   const seasonName = getSeason(t)
+  const illustration = lifeIllustration(t, finish, record.profile.sex)
+  const eventIcon = sceneEventIcon(season)
   return (
     <section className="reading-page journal">
       <header>
@@ -70,21 +74,31 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
               ? '次の季節へ'
               : `前の場面から${elapsed}季節が経過`}
         </p>
-        <h1 className="page-title mt-0" id="screen-title">
-          {getAge(t)}歳の{seasonName}
-        </h1>
-        <p className="note">
-          {[region, record.profile.sex, where.kind === '園' ? '動物園' : where.kind, family(finish)]
-            .filter(Boolean)
-            .join('　·　')}
-        </p>
-        {where.kind === '園' && (
-          <p className="note">
-            {facility?.name && `${facility.name} · `}
-            {reading.zooName && `飼育名「${reading.zooName}」（創作） · `}
-            {getAge(where.enteredAt)}歳の{getSeason(where.enteredAt)}に入園
-          </p>
-        )}
+        <div className="scene-heading">
+          <div>
+            <h1 className="page-title mt-0" id="screen-title">
+              {getAge(t)}歳の{seasonName}
+            </h1>
+            <p className="note">
+              {[
+                region,
+                record.profile.sex,
+                where.kind === '園' ? '動物園' : where.kind,
+                family(finish),
+              ]
+                .filter(Boolean)
+                .join('　·　')}
+            </p>
+            {where.kind === '園' && (
+              <p className="note">
+                {facility?.name && `${facility.name} · `}
+                {reading.zooName && `飼育名「${reading.zooName}」（創作） · `}
+                {getAge(where.enteredAt)}歳の{getSeason(where.enteredAt)}に入園
+              </p>
+            )}
+          </div>
+          <SceneIllustration {...illustration} />
+        </div>
       </header>
       <section aria-label="季節終了時の状態" className="my-5 border-y border-sage py-4 grid gap-2">
         <StatusGauge label="栄養状態" value={finish.nutrition} max={birth.maxPoints} />
@@ -106,7 +120,12 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
           const result = resultText(step)
           return (
             <article key={step.order}>
-              <h2>{title}</h2>
+              <h2>
+                {eventIcon?.order === step.order && (
+                  <PixelArt id={eventIcon.icon} className="art-icon" />
+                )}
+                {title}
+              </h2>
               {description ? (
                 <p>{description.text}</p>
               ) : (

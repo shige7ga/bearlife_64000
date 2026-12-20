@@ -1,5 +1,6 @@
-import bear from '../assets/forest-bear.svg'
 import { KnowledgeNote } from '../components/KnowledgeNote'
+import { SceneIllustration } from '../components/PixelArt'
+import { lifeIllustration } from '../presentation/illustration'
 import { sceneClaims } from '../presentation/knowledge'
 import { GameButton, TitleButton } from '../components/GameButton'
 import { eventName, stories } from '../data/stories'
@@ -29,6 +30,15 @@ export function ReviewScreen({
   const highlight = review.timeline.find(
     (item) => item.key.t === review.highlight.t && item.key.order === review.highlight.order,
   )
+  const moment = highlight?.step.after
+  const illustration =
+    highlight && moment && moment.location.kind !== '捕獲中'
+      ? lifeIllustration(
+          highlight.key.t,
+          { ...moment, location: moment.location },
+          record.profile.sex,
+        )
+      : undefined
   const selection = reading.selections.find(
     (item) =>
       item.recordKey.t === review.highlight.t && item.recordKey.order === review.highlight.order,
@@ -56,7 +66,6 @@ export function ReviewScreen({
   return (
     <section className="reading-page journal">
       <header>
-        <img src={bear} className="pixel-art w-32" alt="" />
         <p className="subtitle">64000分の1{'　'}クマ人生シミュレーション</p>
         <h1 id="screen-title" className="page-title">
           人生を振り返る
@@ -152,15 +161,20 @@ export function ReviewScreen({
         </section>
       )}
       <section className="my-8">
-        <h2 className="text-xl font-semibold">心に残る場面</h2>
-        {highlight && (
-          <>
-            <p>
-              {getAge(highlight.key.t)}歳・{getSeason(highlight.key.t)} {title(highlight)}
-            </p>
-            <p>{description ?? 'この出来事が人生の記録に残りました。'}</p>
-          </>
-        )}
+        <div className={illustration ? 'scene-heading' : undefined}>
+          <div>
+            <h2 className="text-xl font-semibold">心に残る場面</h2>
+            {highlight && (
+              <>
+                <p>
+                  {getAge(highlight.key.t)}歳・{getSeason(highlight.key.t)} {title(highlight)}
+                </p>
+                <p>{description ?? 'この出来事が人生の記録に残りました。'}</p>
+              </>
+            )}
+          </div>
+          {illustration && <SceneIllustration {...illustration} />}
+        </div>
         <p>
           {review.births > 0
             ? '母に育てられたクマは、やがて自分の子を迎えました。'

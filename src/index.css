@@ -41,6 +41,26 @@
     image-rendering: pixelated;
   }
 
+  .scene-heading {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:gap-x-5;
+  }
+
+  .scene-illustration {
+    position: relative;
+    width: min(31vw, 10rem);
+  }
+
+  .scene-bear {
+    position: absolute;
+    inset-block-end: 12.5%;
+    inset-inline-start: 30%;
+    width: 40%;
+  }
+
+  .art-icon {
+    @apply mx-0 mr-2 inline-block w-6 align-middle;
+  }
+
   .game-title,
   .game-title-subtitle {
     display: block;

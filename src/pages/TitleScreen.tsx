@@ -1,5 +1,5 @@
-import forestBear from '../assets/forest-bear.svg'
 import { GameButton } from '../components/GameButton'
+import { PixelArt } from '../components/PixelArt'
 
 interface TitleScreenProps {
   onStart: () => void
@@ -10,13 +10,7 @@ export function TitleScreen({ onStart, failed }: TitleScreenProps) {
   return (
     <section className="reading-page text-center">
       <header className="title-heading">
-        <img
-          className="pixel-art w-[min(64vw,16.5rem)]"
-          src={forestBear}
-          width="264"
-          height="100"
-          alt=""
-        />
+        <PixelArt id="title" className="w-[min(64vw,16.5rem)]" />
         <h1 id="screen-title" className="game-title">
           <span className="block">64000分の1</span>{' '}
           <span className="game-title-subtitle">クマ人生シミュレーション</span>
