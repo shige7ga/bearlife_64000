@@ -107,9 +107,10 @@ describe('試作データ・重みと再現性', () => {
     [9, 'E05'],
     [10, 'E06'],
     [11, 'E09'],
-  ] as const)('t=%iで%sとE32が残る', (t, id) => {
+  ] as const)('事業区域ではt=%iの%sとE32に錯誤捕獲が加わる', (t, id) => {
     expect(collectCandidates(at(t), trialLottery).candidates).toMatchObject([
       { eventId: id },
+      { eventId: 'E23' },
       { eventId: 'E32' },
       { kind: '静かな季節' },
     ])
@@ -123,7 +124,7 @@ describe('試作データ・重みと再現性', () => {
       ),
     ).toMatchObject({ eventId: 'E08' })
     const result = drawOptionalEvent(() => 0, { ...autumn, annual: undefined }, trialLottery)
-    expect(result).toMatchObject({ eventId: 'E32' })
+    expect(result).toMatchObject({ eventId: 'E23' })
     for (const eventId of ['E08', 'E09'])
       expect(result.excluded).toContainEqual(
         expect.objectContaining({ eventId, reason: '許可条件不明', missing: ['mast'] }),

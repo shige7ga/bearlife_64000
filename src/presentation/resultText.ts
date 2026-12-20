@@ -15,6 +15,12 @@ const outcomes: Record<string, string> = {
   eat: '採食',
   denned: '入穴',
   emerged: '出穴',
+  lostMother: '母の死亡が確認されました。',
+  captured: '捕獲されました。',
+  released: '学習放獣で野生に戻りました。',
+  seenAgain: '里の近くで再び目撃されました。',
+  admitted: '保護施設に移りました。',
+  removed: 'この環境年度の誘引物がなくなりました。',
   lowReserve: '越冬前の蓄え不足',
 }
 export function resultText(step: EventOccurrence | InternalStep) {
@@ -28,9 +34,13 @@ export function resultText(step: EventOccurrence | InternalStep) {
       (step.reproductionResult === '全頭喪失' || step.reproductionResult === '一部喪失')
     )
       return `育児中の子は${before.livingCount}頭から${after.kind === '育児' ? after.livingCount : 0}頭になりました。`
+    if (step.before.location.kind === '保護' && step.after.location.kind === '野生')
+      return '治療後、保護される前に暮らしていた森へ戻りました。'
     return step.after.location.kind
   }
   const details = step.result.details
+  if ((step.eventId === 'E22' || step.eventId === 'E23') && details?.recapture === true)
+    return '以前にも捕獲されたことがあり、今回は再捕獲です。'
   if (step.eventId === 'E16' && typeof details?.bornCount === 'number')
     return `生まれた子は${details.bornCount}頭です。`
   if (step.eventId === 'E02' && typeof details?.siblings === 'number')

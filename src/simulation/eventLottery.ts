@@ -178,10 +178,14 @@ export function collectCandidates(
       excluded.push({ eventId, reason: '有効化対象外' })
       continue
     }
-    // 任意枠で結果を処理できる専用イベントはE14だけ。E15・E16は後続専用。
+    // 任意枠で使う専用処理を限定する。
     if (
       event.resolution.kind === '専用' &&
-      !(eventId === 'E14' && event.resolution.handler === 'mate')
+      !(
+        (eventId === 'E14' && event.resolution.handler === 'mate') ||
+        (eventId === 'E23' && event.resolution.handler === 'capture') ||
+        (eventId === 'E26' && event.resolution.handler === 'admit')
+      )
     ) {
       excluded.push({ eventId, reason: '専用処理未実装' })
       continue

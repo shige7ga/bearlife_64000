@@ -124,7 +124,7 @@ describe('生態解説と出典', () => {
       expect(html).toContain(label)
     expect(
       renderToStaticMarkup(
-        createElement(KnowledgeNote, { knowledge: sceneClaims([event('E30')], life) }),
+        createElement(KnowledgeNote, { knowledge: sceneClaims([event('E07')], life) }),
       ),
     ).toBe('')
   })

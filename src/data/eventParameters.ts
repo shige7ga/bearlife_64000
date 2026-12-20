@@ -19,7 +19,7 @@ export interface EventParameters {
   readonly entries: Readonly<Partial<Record<ParameterRef, Setting>>>
 }
 
-// P05・P17・P18・P20〜27のゲーム上の仮定。試作の呼び出し元が明示的に選ぶ。
+// P05・P17・P18・P20〜31のゲーム上の仮定。試作の呼び出し元が明示的に選ぶ。
 export const trialEventParameters: EventParameters = {
   useTrial: true,
   entries: {
@@ -58,6 +58,12 @@ export const trialEventParameters: EventParameters = {
     'P21.E08': { kind: '重み', unit: '相対値', status: '暫定', candidate: 6 },
     'P21.E09': { kind: '重み', unit: '相対値', status: '暫定', candidate: 6 },
     'P21.E14': { kind: '重み', unit: '相対値', status: '暫定', candidate: 10 },
+    'P22.E17': { kind: '重み', unit: '相対値', status: '暫定', candidate: 0.2 },
+    'P22.E20': { kind: '重み', unit: '相対値', status: '暫定', candidate: 1 },
+    'P22.E23': { kind: '重み', unit: '相対値', status: '暫定', candidate: 0.2 },
+    'P22.E25': { kind: '重み', unit: '相対値', status: '暫定', candidate: 1 },
+    'P22.E26': { kind: '重み', unit: '相対値', status: '暫定', candidate: 0.2 },
+    'P22.E31': { kind: '重み', unit: '相対値', status: '暫定', candidate: 1 },
     'P22.E32': { kind: '重み', unit: '相対値', status: '暫定', candidate: 0.5 },
     'P22.poorMastFactor': { kind: '倍率', unit: '倍', status: '暫定', candidate: 2 },
     'P23.displayAfter': { kind: '閾値', unit: '季節', status: '暫定', candidate: 2 },
@@ -69,5 +75,28 @@ export const trialEventParameters: EventParameters = {
     'P26.minCondition': { kind: '閾値', unit: '点', status: '暫定', candidate: 30 },
     'P26.birthChance': { kind: '確率', unit: '0〜1', status: '暫定', candidate: 0.85 },
     'P27.lossChance': { kind: '確率', unit: '0〜1', status: '暫定', candidate: 0.04 },
+    'P28.captureChance': { kind: '確率', unit: '0〜1', status: '暫定', candidate: 0.2 },
+    'P29.healthBelow': { kind: '閾値', unit: '点', status: '暫定', candidate: 60 },
+    'P30.disposition': {
+      kind: '順序付き選択肢',
+      unit: '相対値',
+      status: '暫定',
+      candidate: [
+        { key: 'release', weight: 6 },
+        { key: 'care', weight: 1 },
+        { key: 'death', weight: 3 },
+      ],
+    },
+    'P31.minSeasons': { kind: '数量', unit: '季節', status: '暫定', candidate: 1 },
+    'P31.minHealth': { kind: '閾値', unit: '点', status: '暫定', candidate: 60 },
+    'P31.destinations': {
+      kind: '順序付き選択肢',
+      unit: '相対値',
+      status: '暫定',
+      candidate: [
+        { key: 'wild', weight: 9 },
+        { key: 'zoo', weight: 1 },
+      ],
+    },
   },
 }

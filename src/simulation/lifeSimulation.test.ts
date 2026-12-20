@@ -282,7 +282,7 @@ describe('開始時に一生を生成し、版と記録から再現する', () =
       expect(seasons).toHaveLength(t + 1)
       const last = seasons[t].steps[order]
       expect(last).toBe(seasons[t].steps.at(-1))
-      expect(last).toMatchObject({ eventId: 'E19' })
+      expect(last).toMatchObject({ eventId: ending.cause === '人為死' ? 'E30' : 'E19' })
       expect(
         seasons.flatMap(events).filter((s) => ['E19', 'E30'].includes(s.eventId)),
       ).toHaveLength(1)

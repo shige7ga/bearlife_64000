@@ -1,3 +1,4 @@
+import type { CapturedLocation } from '../types/bear'
 import type { EventOccurrence, InternalStep, Phase, SeasonSnapshot } from '../types/record'
 import type { EventInput } from './eventConditions'
 import { appendStep } from './eventHistory'
@@ -6,6 +7,7 @@ import { getSeasonContext } from './seasonContext'
 
 export interface SeasonProgress extends EventInput {
   readonly history: History
+  readonly capture?: { readonly order: number; readonly location: CapturedLocation }
 }
 
 export function seasonSnapshot(input: SeasonProgress): SeasonSnapshot {
@@ -46,8 +48,16 @@ function recordStep(
   const step = {
     ...entry,
     order: input.order,
-    before: { ...seasonSnapshot(input), phase },
-    after: { ...seasonSnapshot(next), phase },
+    before: {
+      ...seasonSnapshot(input),
+      ...(input.capture && { location: input.capture.location }),
+      phase,
+    },
+    after: {
+      ...seasonSnapshot(next),
+      ...(next.capture && { location: next.capture.location }),
+      phase,
+    },
   }
   return {
     ...next,

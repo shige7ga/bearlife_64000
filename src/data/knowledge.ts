@@ -94,6 +94,51 @@ export const sources: Partial<Record<SourceId, Source>> = {
     checkedAt: '2026-12-19',
     notes: '研究チームの発表本文を参照。',
   },
+  S08: {
+    id: 'S08',
+    type: '論文',
+    title: '兵庫県におけるツキノワグマの保護管理計画及びモニタリングの現状と課題',
+    authors: ['横山真弓 ほか'],
+    published: '2008',
+    url: 'https://www.jstage.jst.go.jp/article/mammalianscience/48/1/48_1_65/_pdf/-char/ja',
+    checked: '本文',
+    checkedAt: '2026-12-20',
+    notes: '2003〜2007年の兵庫県での過去の管理事例。',
+  },
+  S18: {
+    id: 'S18',
+    type: '公的資料',
+    title: '傷ついた野生鳥獣の取り扱いについて',
+    authors: ['福島県自然保護課'],
+    published: '2025-06-27',
+    url: 'https://www.pref.fukushima.lg.jp/sec/16035b/syoubyoutyouzyuutaiou.html',
+    checked: '本文',
+    checkedAt: '2026-12-20',
+    notes: '公開ページの救護対象外種の例を照合。',
+  },
+  S20: {
+    id: 'S20',
+    type: '公的資料',
+    title: '軽井沢町のツキノワグマ対策事業',
+    authors: ['軽井沢町環境課'],
+    published: '2026-12-04',
+    url: 'https://www.town.karuizawa.lg.jp/page/23604.html',
+    checked: '本文',
+    checkedAt: '2026-12-20',
+    notes: '軽井沢町の誘引物対策。',
+  },
+  S21: {
+    id: 'S21',
+    type: '論文',
+    title: '親子判定で明らかになったツキノワグマ幼獣の単独行動',
+    authors: ['鵜野レイナ', '東英生', '玉手英利'],
+    published: '2009',
+    url: 'https://www.jstage.jst.go.jp/article/mammalianscience/49/2/49_2_217/_article/-char/ja/',
+    doi: '10.11238/mammalianscience.49.217',
+    checked: '要旨',
+    checkedAt: '2026-12-20',
+    notes: '山形県の幼獣一頭を扱う研究。',
+  },
 }
 export const mvpSpecies = 'ニホンツキノワグマ'
 const wild = { species: mvpSpecies, setting: '野生' } as const
@@ -401,6 +446,97 @@ export const findings: Finding[] = [
       },
     ],
   },
+  {
+    id: 'B03',
+    theme: '母を失った幼獣の事例',
+    claims: [
+      {
+        key: 'orphan',
+        text: '山形県で保護された幼獣について、DNAによる親子判定から、母を失った後に単独で行動していた可能性が示されました。',
+        basis: '研究上の推定',
+        subjects: { ...wild, sample: '保護された幼獣1頭と母候補の標本' },
+        scope: {
+          region: '山形県鶴岡市',
+          age: '幼獣',
+          sex: '未確認',
+          period: { from: '2006-10', to: '2007-02' },
+        },
+        citations: [{ sourceId: 'S21', locator: '和文要旨' }],
+        limits: '幼獣を連続して観察した調査ではなく、孤児全体の生存率は分かりません。',
+        use: '母の喪失',
+      },
+    ],
+  },
+  {
+    id: 'B13',
+    theme: '人里の誘引物',
+    claims: [
+      {
+        key: 'attractants',
+        text: '軽井沢町では、ごみなどクマを引き寄せる物を管理する取り組みを行っています。',
+        basis: '科学的事実',
+        subjects: { ...wild, sample: '軽井沢町の事業説明' },
+        scope: { ...domestic, region: '長野県軽井沢町' },
+        citations: [{ sourceId: 'S20', locator: '誘引物の対策' }],
+        limits:
+          '自治体の取り組みの事例です。対策後の出没の頻度をこの資料だけで推定することはできません。',
+        use: '人里・誘引物',
+      },
+    ],
+  },
+  {
+    id: 'B14',
+    theme: '捕獲と学習放獣',
+    claims: [
+      {
+        key: 'capture',
+        text: '兵庫県の過去の報告には、出没に対応した捕獲と、別種を対象にしたわなでの錯誤捕獲が記録されています。',
+        basis: '科学的事実',
+        subjects: { ...wild, sample: '兵庫県の管理記録' },
+        scope: { ...domestic, region: '兵庫県', period: { from: '2003', to: '2007' } },
+        citations: [{ sourceId: 'S08', locator: 'pp.65–68、学習放獣' }],
+        limits: '当時の兵庫県の事例です。現在の方針や他の地域での処遇を示す資料ではありません。',
+        use: '捕獲',
+      },
+      {
+        key: 'release',
+        text: '兵庫県では学習放獣した個体の一部を追跡し、放獣後に集落への再出没が確認された例と、確認されなかった例を記録しました。',
+        basis: '科学的事実',
+        subjects: { ...wild, sample: '有害捕獲・錯誤捕獲後に放獣し、追跡した44頭' },
+        scope: { ...domestic, region: '兵庫県', period: { from: '2003', to: '2007' } },
+        citations: [{ sourceId: 'S08', locator: 'p.68、図2' }],
+        limits:
+          '追跡した個体の観察記録です。この結果から放獣そのものの効果や全国の再出没率は推定できません。',
+        use: '放獣・再出没',
+      },
+      {
+        key: 'outcomes',
+        text: '兵庫県の過去の管理報告には、捕獲後に放獣された個体と、人の処遇によって死亡した個体が記録されています。',
+        basis: '科学的事実',
+        subjects: { ...wild, sample: '兵庫県の管理記録' },
+        scope: { ...domestic, region: '兵庫県', period: { from: '2003', to: '2007' } },
+        citations: [{ sourceId: 'S08', locator: 'p.68、計画目標の達成状況' }],
+        limits: '一地域の過去の実績です。ゲーム内の処遇の重みとは別の記録です。',
+        use: '人為的な死亡',
+      },
+    ],
+  },
+  {
+    id: 'B15',
+    theme: '傷病鳥獣の救護',
+    claims: [
+      {
+        key: 'care',
+        text: '自治体には傷ついた野生鳥獣の救護対象を定めているところがあります。福島県の案内では、ツキノワグマは救護対象外種の例に挙がっています。',
+        basis: '科学的事実',
+        subjects: { ...wild, sample: '県の行政案内' },
+        scope: { ...domestic, region: '福島県', period: '2025-06-27' },
+        citations: [{ sourceId: 'S18', locator: '救護対象外種の一例' }],
+        limits: '掲載時点の福島県の案内です。ゲーム内には受入可能な架空の施設を設定しています。',
+        use: '保護・治療',
+      },
+    ],
+  },
 ]
 
 interface EventNote extends ClaimRef {
@@ -445,6 +581,15 @@ export const eventNotes: Partial<Record<EventId, readonly EventNote[]>> = {
     { findingId: 'B11', key: 'mortality', route: 'end', result: 'death' },
     { findingId: 'B12', key: 'lifespan', route: 'end', result: 'death' },
   ],
+  E17: [{ findingId: 'B03', key: 'orphan' }],
+  E20: [{ findingId: 'B13', key: 'attractants' }],
+  E22: [{ findingId: 'B14', key: 'capture' }],
+  E23: [{ findingId: 'B14', key: 'capture' }],
+  E24: [{ findingId: 'B14', key: 'release' }],
+  E25: [{ findingId: 'B14', key: 'release' }],
+  E26: [{ findingId: 'B15', key: 'care' }],
+  E30: [{ findingId: 'B14', key: 'outcomes', route: 'end', result: 'death' }],
+  E31: [{ findingId: 'B13', key: 'attractants' }],
   E32: [{ findingId: 'B11', key: 'injury' }],
 }
 
@@ -482,6 +627,10 @@ export const gameAssumptions = {
   P25: '着床は秋に別途判定します。交尾が成立した個体にも、着床しない場合があります。',
   P26: '冬に出産の成否を判定します。一度に生まれる頭数はゲームの抽選結果です。',
   P32: '年齢の段階に応じた季節ごとの死亡リスクを使います。研究にある年間死亡率とは別の設定です。',
+
+  P28: '出没の直後に、管理目的で捕獲されるかを抽選します。',
+  P30: '捕獲後の処遇はゲーム用の重みで選びます。保護先の受入条件も確認します。',
+  P19: '保護された季節の次から、治療と休養によりゲーム内の栄養点・健康点を更新します。',
   P34: '安全上限はシミュレーションを終了するための設定です。',
 }
 export const eventAssumptions: Partial<Record<EventId, readonly (keyof typeof gameAssumptions)[]>> =
@@ -495,5 +644,12 @@ export const eventAssumptions: Partial<Record<EventId, readonly (keyof typeof ga
     E15: ['P25'],
     E16: ['P26'],
     E18: ['P18'],
+    E20: ['P28'],
+    E22: ['P30'],
+    E23: ['P30'],
+    E24: ['P30'],
+    E25: ['P28'],
+    E26: ['P19'],
+    E30: ['P30'],
     E32: ['P18'],
   }

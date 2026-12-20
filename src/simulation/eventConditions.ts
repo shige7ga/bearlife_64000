@@ -25,6 +25,14 @@ export interface EventInput extends SeasonInput {
   readonly repeatEligibility?: RepeatContext['repeatEligibility']
 }
 
+export function isSingle({ state, growth }: Pick<EventInput, 'state' | 'growth'>) {
+  return (
+    state.t >= growth.independenceT &&
+    state.mother !== '同行中' &&
+    state.reproduction.kind === '平常'
+  )
+}
+
 export function createEventContext(input: EventInput, parameters: EventParameters) {
   const { t } = input.state
   const past = pastEvents(input.history, t, input.order)
@@ -132,10 +140,7 @@ export function evaluateCondition(condition: EventCondition, context: EventConte
     firstZooSeason: zooSeasons === 0,
     eligibleForCare: input.eligibleForCare,
     returnVisit: context.returnVisit,
-    single:
-      state.t >= input.growth.independenceT &&
-      state.mother !== '同行中' &&
-      state.reproduction.kind === '平常',
+    single: isSingle(input),
     displayed: condition.displayed === undefined ? undefined : isDisplayed(zooSeasons, parameters),
   }
 

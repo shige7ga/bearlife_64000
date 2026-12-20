@@ -17,10 +17,10 @@ export type FinishedLife = Extract<LifeRecord, { status: '終了' }>
 export const presentationRules = {
   maxScenes: 24,
   versions: {
-    stories: 'forest-text-v1',
-    sceneSelection: 'season-scenes-v1',
-    findings: 'notes-v2',
-    sources: 'sources-v2',
+    stories: 'forest-text-v2',
+    sceneSelection: 'season-scenes-v2',
+    findings: 'notes-v3',
+    sources: 'sources-v3',
     cases: 'cases-v1',
   },
 }
@@ -74,11 +74,17 @@ export function prepareReading(
     for (const step of season.steps) {
       const transition =
         step.before.location.kind !== step.after.location.kind &&
+        step.after.location.kind !== '捕獲中' &&
         !locations.has(step.after.location.kind)
       locations.add(step.after.location.kind)
-      if (transition) rank = Math.min(rank, 4)
+      const returned = step.before.location.kind === '保護' && step.after.location.kind === '野生'
+      if (transition || returned) rank = Math.min(rank, 4)
       if (step.kind === '内部処理') {
-        if (transition || (step.reproductionResult && familyTitles[step.reproductionResult])) {
+        if (
+          transition ||
+          returned ||
+          (step.reproductionResult && familyTitles[step.reproductionResult])
+        ) {
           entries.push({ step })
           if (step.reproductionResult === '子別れ') rank = Math.min(rank, 5)
         }
