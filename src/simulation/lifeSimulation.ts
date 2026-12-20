@@ -7,7 +7,7 @@ import { RANDOM_VERSION } from './random'
 import { advanceLifeSeason } from './season'
 import type { LifeSimulation } from './season'
 
-const LIFE_RULES_VERSION = 'life-v3'
+const LIFE_RULES_VERSION = 'life-v4'
 
 function lifeVersions(config: LifeConfig): RunVersions {
   return {

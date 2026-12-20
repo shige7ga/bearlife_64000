@@ -59,6 +59,22 @@ describe('季節をまとめた観察記録', () => {
     expect(prepareReading(life, 24, []).selections.every((s) => s.fallback)).toBe(true)
     expect(simulateLife(run)).toEqual(life)
   })
+  it('複数の固定シードで、表示されない季節を含む実際のイベントに文章が付く', () => {
+    let foundFruit = false
+    for (let seed = 0; seed < 16; seed++) {
+      const life = simulateLife(createLifeRun(String(seed)))
+      const reading = prepareReading(life)
+      expect(reading.selections, `seed=${seed}`).toHaveLength(reading.review.eventCount)
+      expect(
+        reading.selections.filter((choice) => choice.fallback),
+        `seed=${seed}`,
+      ).toEqual([])
+      foundFruit ||= reading.review.timeline.some(
+        ({ step }) => step.kind === 'イベント' && step.eventId === 'E07',
+      )
+    }
+    expect(foundFruit).toBe(true)
+  })
   it('表示位置は両端で止まり、前後に動いて元の場面に戻れる', () => {
     expect(moveScene(0, -1, 4)).toBe(0)
     expect(moveScene(3, 1, 4)).toBe(3)

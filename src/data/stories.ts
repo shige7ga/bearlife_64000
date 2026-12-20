@@ -1,6 +1,7 @@
 import type { EventId } from '../types/common'
-import type { StoryCondition, StoryText } from '../types/story'
+import type { Speaker, StoryCondition, StoryText } from '../types/story'
 import { trialEvents } from './events'
+import { trialSurvivalConfig } from './survival'
 
 // 各行は描写2種、セリフ3種。番号は公開後に振り直さない。
 type Variants = readonly [string, string, string, string, string]
@@ -13,11 +14,11 @@ const phrases: Partial<Record<EventId, Variants>> = {
     '小さな音がする。',
   ],
   E02: [
-    'すぐそばに母のぬくもりがあります。',
-    '母の息づかいが、寝床に静かに響きます。',
+    'この冬、母のそばでぬくもりを分けてもらう子は、この一頭です。',
+    '寝床で身を寄せると、きょうだいの小さな足が触れました。',
     'もう少しくっつこう。',
-    'ここはあったかいね。',
-    'そばにいるね。',
+    'みんな、そばへおいで。',
+    '母のとなりはあたたかい。',
   ],
   E03: [
     '母の腹に身を寄せて、乳を飲みました。',
@@ -35,21 +36,28 @@ const phrases: Partial<Record<EventId, Variants>> = {
   ],
   E05: [
     '春の葉を口に含むと、青い香りが広がりました。',
-    'やわらかな若葉を見つけて、鼻先をのばします。',
+    '母のあとを歩いていると、鼻先にやわらかな若葉が触れました。',
     'この葉にしよう。',
     'もう一枚。',
     '葉のにおいがする。',
   ],
   E06: [
     '鼻先で土を寄せ、アリを探して食べました。',
-    '木の根元をたどると、小さなアリが動いています。',
+    '小さな鼻を木の根元に近づけると、足もとでアリが動きました。',
     'ここにもいる。',
     'もう少し掘ろう。',
     '地面がくすぐったい。',
   ],
+  E07: [
+    '夏の日差しの下、枝に残った熟した果実を見つけました。',
+    '空腹で足を止めた先に、熟した実がありました。ひと口かじると、甘い汁が広がります。',
+    '甘い。もうひとつあるかな。',
+    '鼻の先まで甘くなった。',
+    '小さい実だけど、見つけるとうれしい。',
+  ],
   E08: [
     '落ち葉のあいだから、ドングリを拾いました。',
-    '足元で鳴ったのは、殻のかたい木の実でした。',
+    '子の足音を聞きながら、落ち葉に半分埋もれたドングリを拾いました。',
     'いい音がした。',
     'もうひとつあるかな。',
     'ここにも落ちている。',
@@ -59,11 +67,11 @@ const phrases: Partial<Record<EventId, Variants>> = {
     '木の実を探して、いつもより遠くまで歩きました。',
     'ここに食べ物があった。',
     '向こうまで行こう。',
-    '初めての道だ。',
+    'まだ先に木が見える。',
   ],
   E10: [
-    '森の音が遠くなる冬眠穴に入りました。',
-    '冬の風を背に、穴の奥で体を丸めました。',
+    '森に出てから初めての冬眠です。穴の奥へ進むと、風の音が遠のきました。',
+    'また冬が来ました。風を背に、穴の奥で体を丸めます。',
     'ここで休もう。',
     '静かだな。',
     '風の音が遠い。',
@@ -80,13 +88,13 @@ const phrases: Partial<Record<EventId, Variants>> = {
     '遠くまで歩いた先に、これから暮らす森が広がります。',
     'どんな木があるかな。',
     'ここを歩いてみよう。',
-    '新しいにおいだ。',
+    'ずいぶん歩いてきたな。',
   ],
   E13: [
     '生まれた森の近くに、暮らす場所を定めました。',
     'これから歩くのは、生まれた場所にほど近い森です。',
     'あの木を覚えている。',
-    'ここで暮らそう。',
+    'なじみの森で暮らそう。',
     '土のにおいがする。',
   ],
   E14: [
@@ -104,8 +112,8 @@ const phrases: Partial<Record<EventId, Variants>> = {
     '冬が近い。',
   ],
   E16: [
-    '冬の寝床で子が生まれ、腹もとに寄り添います。',
-    '静かな穴の中で、母として子を迎えました。',
+    '冬の寝床で初めて子を産み、腹もとにそっと寄せました。',
+    'また子を迎える冬です。寝床に新しい息づかいが加わりました。',
     'ここにおいで。',
     'そっと包もう。',
     'あたたかくしよう。',
@@ -118,8 +126,8 @@ const phrases: Partial<Record<EventId, Variants>> = {
     '聞こえるのは森の音だけ。',
   ],
   E20: [
-    '森の縁から畑に近づき、食べ物を見つけました。',
-    '熟した実のにおいをたどり、人の暮らす場所の近くで食べました。',
+    '夏の森の縁から畑に近づき、食べ物を見つけました。',
+    '秋の風に混じる熟した実のにおいをたどり、人の暮らす場所の近くで食べました。',
     'ここにも食べ物がある。',
     '甘いにおいがする。',
     '森の奥とは違う場所だ。',
@@ -140,7 +148,7 @@ const phrases: Partial<Record<EventId, Variants>> = {
   ],
   E22: [
     '人里に姿を見せた後、管理のために捕獲されました。',
-    '畑や果樹のある一帯で目撃され、その後に捕獲されました。',
+    '以前にも捕獲されたクマが、里で目撃された後、再び管理のために捕獲されました。',
     '森へ戻りたい。',
     'あたりに人の気配がする。',
     '今は身動きがとれない。',
@@ -154,7 +162,7 @@ const phrases: Partial<Record<EventId, Variants>> = {
   ],
   E24: [
     '捕獲された後、人里を避けるよう促す学習放獣で森へ戻りました。',
-    '人の対応を経て野生へ放され、木立の間へ入っていきました。',
+    '再び学習放獣で森へ戻り、木立の間へ入っていきました。',
     '木のにおいがする。',
     'また森を歩ける。',
     '静かな方へ行こう。',
@@ -164,17 +172,17 @@ const phrases: Partial<Record<EventId, Variants>> = {
     '放獣から季節が進み、森と人里の境で再び姿を見せました。',
     'あたりに人のにおいが残っている。',
     '森の外が見える。',
-    '木立の先まで来た。',
+    '里のにおいを覚えている。',
   ],
   E26: [
-    '受け入れ先が見つかり、保護施設で過ごすことになりました。',
-    '治療と休養のため、しばらく森を離れて過ごします。',
+    '保護する人が現れ、しばらく森を離れて治療と休養を受けることになりました。',
+    '捕獲後に受け入れ先が見つかり、保護施設へ移りました。',
     'ここは森とは違う。',
     '少し休めそうだ。',
-    '体を休めよう。',
+    'ここでも体を休めよう。',
   ],
   E27: [
-    '飼育員は食事を用意し、食べ方や歩き方を見ながら体調を確かめます。',
+    '動物園で暮らし始めました。飼育員が食事を用意し、食べ方や歩き方を見守ります。',
     '食事と見回りの合間、展示場の水辺や遊具のそばを自分のペースで歩きます。',
     '食べ物のにおいがする。',
     '今日は遊具のそばまで歩こう。',
@@ -206,7 +214,7 @@ const phrases: Partial<Record<EventId, Variants>> = {
     '体調を崩し、いつもの歩みがゆっくりになりました。',
     '少し休もう。',
     '体が重い。',
-    'ゆっくり歩こう。',
+    '今日は寝床で体を休めよう。',
   ],
 }
 
@@ -233,18 +241,82 @@ const resultPairs: Partial<Record<EventId, readonly [string, string]>> = {
   E32: ['accident', 'illness'],
 }
 
+const variantIds = ['D01', 'D02', 'L01', 'L02', 'L03'] as const
+type StoryVariant = {
+  when?: StoryCondition
+  speaker?: Speaker
+}
+
+const storyConditions: Partial<Record<EventId, StoryCondition>> = {
+  E02: { mother: ['同行中'] },
+  E03: { mother: ['同行中'] },
+  E04: { mother: ['同行中'] },
+  E15: { sex: ['メス'] },
+  E16: { sex: ['メス'] },
+  E25: { returnVisit: true },
+  E27: { life: ['園'] },
+  E28: { life: ['園'] },
+}
+
+// 条件つきの文章は、結果の組と発生時点の条件を両方満たしたときだけ使う。
+const variants: Partial<
+  Record<EventId, Partial<Record<(typeof variantIds)[number], StoryVariant>>>
+> = {
+  E02: {
+    D01: { when: { siblings: { lt: 1 } } },
+    D02: { when: { siblings: { gte: 1 } } },
+    L02: { when: { siblings: { gte: 1 } }, speaker: '母' },
+    L03: { when: { siblings: { lt: 1 } } },
+  },
+  E05: { D02: { when: { stage: ['母に依存する時期'], mother: ['同行中'] } } },
+  E06: { D02: { when: { age: { lt: 1 } } } },
+  E07: { D02: { when: { nutrition: { lt: 'P17.forageBelow' } } } },
+  E08: { D02: { when: { reproduction: ['育児'] } } },
+  E10: {
+    D01: { when: { history: [{ eventId: 'E10', count: { lt: 1 } }] } },
+    D02: { when: { history: [{ eventId: 'E10' }] } },
+  },
+  E12: { L03: { when: { sex: ['オス'] } } },
+  E13: { L02: { when: { sex: ['メス'] } } },
+  E16: {
+    D01: { when: { history: [{ eventId: 'E16', count: { lt: 1 } }] } },
+    D02: { when: { history: [{ eventId: 'E16' }] } },
+  },
+  E20: {
+    D01: { when: { season: ['夏'] } },
+    D02: { when: { season: ['秋'] } },
+  },
+  E22: { D02: { when: { history: [{ eventId: 'E22' }] } } },
+  E24: { D02: { when: { history: [{ eventId: 'E24' }] } } },
+  E25: { L03: { when: { history: [{ eventId: 'E25' }] } } },
+  E26: {
+    D01: { when: { routeKey: ['direct'] } },
+    D02: { when: { routeKey: ['afterCapture'] } },
+    L03: { when: { history: [{ eventId: 'E26' }] } },
+  },
+  E27: {
+    D01: { when: { routeKey: ['arrival'] } },
+    D02: { when: { routeKey: ['daily'] } },
+    L02: { when: { routeKey: ['daily'] } },
+    L03: { when: { routeKey: ['daily'] } },
+  },
+  E32: {
+    L03: {
+      when: { life: ['園'], routeKey: ['zooInjury'], health: { lt: trialSurvivalConfig.lowBelow } },
+    },
+  },
+}
+
 export const stories: StoryText[] = (Object.entries(phrases) as [EventId, Variants][]).flatMap(
   ([eventId, texts]) =>
     texts.map((text, index): StoryText => {
       const pairs = resultPairs[eventId]
       const pair = pairs?.[index === 0 || index === 2 ? 0 : 1]
-      const condition: StoryCondition | undefined = pair
+      const commonCondition: StoryCondition | undefined = pair
         ? { result: [pair] }
-        : eventId === 'E15' || eventId === 'E16'
-          ? { sex: ['メス'] }
-          : eventId === 'E02' || eventId === 'E03' || eventId === 'E04'
-            ? { mother: ['同行中'] }
-            : undefined
+        : storyConditions[eventId]
+      const variant = variants[eventId]?.[variantIds[index]]
+      const condition = variant?.when ? { ...commonCondition, ...variant.when } : commonCondition
       const base = {
         eventId,
         text,
@@ -263,7 +335,7 @@ export const stories: StoryText[] = (Object.entries(phrases) as [EventId, Varian
       return {
         ...base,
         kind: 'セリフ',
-        speaker: eventId === 'E19' || eventId === 'E30' ? '語り手' : '主人公',
+        speaker: variant?.speaker ?? (eventId === 'E19' || eventId === 'E30' ? '語り手' : '主人公'),
         id:
           index === 2 ? `T-${eventId}-L01` : index === 3 ? `T-${eventId}-L02` : `T-${eventId}-L03`,
       }

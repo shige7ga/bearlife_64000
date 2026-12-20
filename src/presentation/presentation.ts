@@ -17,9 +17,9 @@ export type FinishedLife = Extract<LifeRecord, { status: '終了' }>
 export const presentationRules = {
   maxScenes: 24,
   versions: {
-    stories: 'life-text-v3',
+    stories: 'life-text-v4',
     sceneSelection: 'season-scenes-v2',
-    findings: 'notes-v4',
+    findings: 'notes-v5',
     sources: 'sources-v4',
     cases: 'cases-v2',
   },

@@ -314,7 +314,7 @@ export const findings: Finding[] = [
         },
         citations: [{ sourceId: 'S06', locator: '和文要旨' }],
         limits: '調査地の試料に現れた傾向です。個体が何を選ぶかは場所や時期でも変わります。',
-        use: '春の採食',
+        use: '春の若葉・夏の果実の採食',
       },
       {
         key: 'ants',
@@ -579,6 +579,7 @@ export const eventNotes: Partial<Record<EventId, readonly EventNote[]>> = {
   E04: [{ findingId: 'B08', key: 'spring' }],
   E05: [{ findingId: 'B05', key: 'plants' }],
   E06: [{ findingId: 'B05', key: 'ants' }],
+  E07: [{ findingId: 'B05', key: 'plants' }],
   E08: [{ findingId: 'B06', key: 'oak' }],
   E09: [{ findingId: 'B06', key: 'oak' }],
   E10: [
@@ -664,6 +665,7 @@ export const gameAssumptions = {
   P06: '栄養と健康は、このゲームで個体の状態を表す点数です。体脂肪率や診断結果とは別の指標です。',
   P12: '食料の多少や木の実の豊凶は、ゲーム内の森の環境として年度ごとに決まります。',
   P14: '季節と食料事情によって栄養点が変わります。点数の増減は実測された体重変化ではありません。',
+  P17: '直前の栄養がゲーム上の基準点を下回ると、果実を食べた分の栄養点が加わります。',
   P18: '蓄え不足は栄養点で判定します。けがや病気による健康点の変化もゲーム用の設定です。',
   P24: '出会いと交尾の成立を別々に記録します。成立にはゲーム内の点数と抽選を使います。',
   P25: '着床は秋に別途判定します。交尾が成立した個体にも、着床しない場合があります。',
@@ -681,6 +683,7 @@ export const eventAssumptions: Partial<Record<EventId, readonly (keyof typeof ga
   {
     E05: ['P14'],
     E06: ['P14'],
+    E07: ['P17'],
     E08: ['P12', 'P14'],
     E09: ['P12'],
     E10: ['P14'],

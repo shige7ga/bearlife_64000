@@ -16,8 +16,12 @@ export function selectText(
 ): StorySelection {
   const recordKey = { t, order: step.order }
   const terminal = record.ending?.recordKey.t === t && record.ending.recordKey.order === step.order
-  const { location } = step.before
+  const before = step.before.location
+  // 捕獲中は野生個体の一時的な状態。出身の森と、当時までの履歴で条件を照合する。
+  const location =
+    before.kind === '捕獲中' ? { kind: '野生' as const, forestId: before.forestId } : before
   const config = trialLifeConfig
+  let context: ReturnType<typeof createEventContext> | undefined
   function matches(condition: StoryCondition): boolean | undefined {
     const { result, routeKey, ending, siblings, ...fields } = condition
     if (result && !result.includes(step.result.key)) return false
@@ -29,8 +33,7 @@ export function selectText(
       if ((gte !== undefined && n < gte) || (lt !== undefined && n >= lt)) return false
     }
     if (!Object.keys(fields).length) return true
-    if (location.kind === '捕獲中') return undefined
-    const ctx = createEventContext(
+    context ??= createEventContext(
       {
         status: '進行中',
         profile: record.profile,
@@ -39,7 +42,7 @@ export function selectText(
         growth: config.growth,
         history: record.seasons,
         optionalSlotUsed: false,
-        activity: location.kind === '野生' ? (getSeason(t) === '冬' ? '冬眠' : '活動') : '対象外',
+        activity: before.kind === '野生' ? (getSeason(t) === '冬' ? '冬眠' : '活動') : '対象外',
         forest:
           location.kind === '野生'
             ? record.forests.find((f) => f.id === location.forestId)
@@ -53,7 +56,7 @@ export function selectText(
       },
       config.lottery.parameters,
     )
-    const verdict = evaluateCondition(fields as EventCondition, ctx).result
+    const verdict = evaluateCondition(fields as EventCondition, context).result
     return verdict === '不明' ? undefined : verdict === '成立'
   }
   const eligible = catalog

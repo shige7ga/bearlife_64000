@@ -124,9 +124,20 @@ describe('生態解説と出典', () => {
       expect(html).toContain(label)
     expect(
       renderToStaticMarkup(
-        createElement(KnowledgeNote, { knowledge: sceneClaims([event('E07')], life) }),
+        createElement(KnowledgeNote, { knowledge: sceneClaims([event('E21')], life) }),
       ),
     ).toBe('')
+  })
+
+  it('E07は確認済みの西中国山地の知見とゲーム上の採食加点を分けて示す', () => {
+    const knowledge = sceneClaims([event('E07', 'eat', 'fruit')], life)
+    expect(knowledge).toMatchObject({
+      claims: [
+        { id: 'B05/plants', claim: { basis: '科学的事実', scope: { region: '西中国山地' } } },
+      ],
+      assumptions: ['P17'],
+      sources: [{ source: { id: 'S06', checked: '要旨' } }],
+    })
   })
 
   it('解説の準備は同じ人生を再現し、前後に移動しても初出情報を変えない', () => {
