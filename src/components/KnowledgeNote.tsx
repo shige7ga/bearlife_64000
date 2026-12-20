@@ -1,6 +1,7 @@
-import bear from '../assets/forest-bear.svg'
+import { PixelArt } from './PixelArt'
 import { gameAssumptions } from '../data/knowledge'
 import type { sceneClaims } from '../presentation/knowledge'
+import { knowledgeIcon } from '../presentation/illustration'
 import type { ReportedPeriod } from '../types/evidence'
 
 type Knowledge = ReturnType<typeof sceneClaims>
@@ -34,13 +35,7 @@ export function KnowledgeNote({
       {!review && first.length > 0 && (
         <>
           <h2 className="font-semibold text-forest">
-            <img
-              src={bear}
-              alt=""
-              width="64"
-              height="24"
-              className="inline-block align-middle pixel-art"
-            />{' '}
+            <PixelArt id={knowledgeIcon(first[0]?.id)} className="art-icon" />
             森の豆知識
           </h2>
           <ul className="space-y-2">
@@ -54,7 +49,10 @@ export function KnowledgeNote({
         </>
       )}
       <details>
-        <summary>{review ? 'この人生に関連する生態と出典' : '研究・出典を詳しく見る'}</summary>
+        <summary>
+          {review && <PixelArt id="research" className="art-icon" />}
+          {review ? 'この人生に関連する生態と出典' : '研究・出典を詳しく見る'}
+        </summary>
         {later.length > 0 && <p className="note">前の場面にも登場した知見を含みます。</p>}
         <div className="space-y-4">
           {claims.map(({ id, theme, claim }) => (
