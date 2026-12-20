@@ -82,9 +82,14 @@ describe('任意枠', () => {
     })
   })
   it('冬の園でも入園翌季以降は抽選できる', () => {
-    expect(drawOptionalEvent(() => 0, inZoo(12), trialLottery)).toMatchObject({
+    expect(drawOptionalEvent(() => 0.53, inZoo(12), trialLottery)).toMatchObject({
+      optionalSlot: 'イベント選択',
+      eventId: 'E28',
+    })
+    expect(drawOptionalEvent(() => 0.56, inZoo(12), trialLottery)).toMatchObject({
       optionalSlot: 'イベント選択',
       eventId: 'E32',
+      routeKey: 'zooInjury',
     })
   })
   it('候補なし、静かな季節、イベント選択を区別する', () => {

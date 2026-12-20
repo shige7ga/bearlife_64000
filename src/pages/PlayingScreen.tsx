@@ -40,10 +40,14 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
   const count = reading.scenes.length
   const last = index === count - 1
   const where = finish.location
+  const facility =
+    where.kind === '野生'
+      ? undefined
+      : trialLifeConfig.facilities.find((f) => f.id === where.facilityId)
   const regionId =
     where.kind === '野生'
       ? record.forests.find((f) => f.id === where.forestId)?.regionId
-      : trialLifeConfig.facilities.find((f) => f.id === where.facilityId)?.regionId
+      : facility?.regionId
   const region =
     regionId === trialLifeConfig.initial.birthplace.region.id
       ? trialLifeConfig.initial.birthplace.region.name
@@ -70,8 +74,17 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
           {getAge(t)}歳の{seasonName}
         </h1>
         <p className="note">
-          {[region, record.profile.sex, where.kind, family(finish)].filter(Boolean).join('　·　')}
+          {[region, record.profile.sex, where.kind === '園' ? '動物園' : where.kind, family(finish)]
+            .filter(Boolean)
+            .join('　·　')}
         </p>
+        {where.kind === '園' && (
+          <p className="note">
+            {facility?.name && `${facility.name} · `}
+            {reading.zooName && `飼育名「${reading.zooName}」（創作） · `}
+            {getAge(where.enteredAt)}歳の{getSeason(where.enteredAt)}に入園
+          </p>
+        )}
       </header>
       <section aria-label="季節終了時の状態" className="my-5 border-y border-sage py-4 grid gap-2">
         <StatusGauge label="栄養状態" value={finish.nutrition} max={birth.maxPoints} />
@@ -87,7 +100,9 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
                 ? familyTitles[step.reproductionResult]
                 : step.before.location.kind === '保護' && step.after.location.kind === '野生'
                   ? '野生への復帰'
-                  : '暮らす場所の変化'
+                  : step.after.location.kind === '園'
+                    ? '動物園への入園'
+                    : '暮らす場所の変化'
           const result = resultText(step)
           return (
             <article key={step.order}>
@@ -115,7 +130,7 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
       {last && (
         <p className="border-y border-sage py-3">
           {record.ending.kind === '死亡'
-            ? `${getAge(t)}歳の${seasonName}、このクマは生涯を終えました。死因は${record.ending.cause}です。`
+            ? `${getAge(t)}歳の${seasonName}、このクマは${where.kind === '園' ? '動物園で' : ''}生涯を終えました。死因は${record.ending.cause}です。`
             : 'シミュレーションの安全上限に達したため、ここで観察を終えます。'}
           {record.ending.kind === '死亡' &&
             finish.reproduction.kind === '育児' &&

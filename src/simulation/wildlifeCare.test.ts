@@ -1,6 +1,13 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { trialLifeConfig } from '../data/lifeSimulation'
+import { getBirthProfile } from '../gameSession'
+import { PlayingScreen } from '../pages/PlayingScreen'
+import { ReviewScreen } from '../pages/ReviewScreen'
 import { createLifeReview } from '../presentation/lifeReview'
+import { prepareReading } from '../presentation/presentation'
+import type { FinishedLife } from '../presentation/presentation'
 import type { EventId } from '../types/common'
 import type { EventOccurrence } from '../types/record'
 import { collectCandidates } from './eventLottery'
@@ -190,7 +197,7 @@ describe('保護と治療', () => {
     expect(treatment.state.nutrition).toBe(held.state.nutrition + 8)
     const winter = advance(treatment, 0.9)
     expect(winter.state.moveNext).toBeUndefined()
-    const recovered = advance(winter, 0.5, 0.5, 0.9, 0.9)
+    const recovered = advance(winter, 0.5, 0.5, 0.9, 0.9, 0)
     expect(recovered.record.seasons.at(-1)?.finish.annual?.springT).toBe(21)
     expect(recovered.state.moveNext).toMatchObject({
       kind: '野生',
@@ -250,5 +257,201 @@ describe('保護と治療', () => {
   it('同じシードと版では経路を含む人生記録を再現できる', () => {
     const run = createLifeRun('42')
     expect(simulateLife(run)).toEqual(simulateLife(run))
+  })
+})
+
+describe('保護から動物園へ', () => {
+  function admitted(health = 49) {
+    // 夏に錯誤捕獲されて保護される。復帰判定は次の秋まで待つ。
+    return advance(using(summer(health), 'E23'), 0, 0.65, 0.9)
+  }
+
+  function readyForEntry() {
+    const reserved = advance(admitted(), 0.9, 0.9)
+    return using(reserved, ...trialLifeConfig.lottery.enabledIds)
+  }
+
+  function withLimit(sim: LifeSimulation, safetyLimitT: number) {
+    return {
+      ...sim,
+      config: { ...sim.config, survival: { ...sim.config.survival, safetyLimitT } },
+    }
+  }
+
+  function finished(sim: LifeSimulation): FinishedLife {
+    if (sim.record.status !== '終了') throw new Error('終了記録が必要です')
+    return sim.record
+  }
+
+  it('回復して生存した季節に、重み9対1で復帰か入園の片方を予約する', () => {
+    const care = admitted()
+    expect(care.state.moveNext).toBeUndefined()
+    expect(advance(admitted(33), 0.9).state.moveNext).toBeUndefined()
+    const dead = advance(care, 0)
+    expect(dead.record.status).toBe('終了')
+    expect(dead.state.moveNext).toBeUndefined()
+
+    const wild = advance(care, 0.9, 0.899)
+    const zoo = advance(care, 0.9, 0.9)
+    expect(wild.state.moveNext).toEqual({ kind: '野生', forestId: care.record.forests[0].id })
+    expect(zoo.state.moveNext).toEqual({ kind: '園', facilityId: 'A-zoo' })
+    for (const sim of [wild, zoo]) {
+      expect(events(sim)).toEqual([])
+      expect(sim.record.seasons.at(-1)?.finish.location.kind).toBe('保護')
+      expect(sim.record.seasons.at(-1)?.steps.at(-2)).toMatchObject({ action: '生存判定' })
+      expect(sim.record.seasons.at(-1)?.steps.at(-1)).toMatchObject({ action: '移動予約' })
+    }
+  })
+
+  it('移動予約は保護から実行し、入園初季はP19と必須E27だけを適用する', () => {
+    const reserved = readyForEntry()
+    const unrelated = {
+      ...reserved,
+      state: {
+        ...reserved.state,
+        location: { kind: '野生', forestId: reserved.record.forests[0].id } as const,
+      },
+    }
+    expect(() => advanceLifeSeason(unrelated)).toThrow('移動予約は保護中')
+    // この冬の乱数は生存判定の1回だけ。E27や名前のためには使わない。
+    const entered = advance(reserved, 0.9)
+    expect(events(entered)).toMatchObject([
+      { eventId: 'E27', routeKey: 'arrival', before: { phase: '節目' } },
+    ])
+    expect(entered.state).toMatchObject({
+      location: { kind: '園', enteredAt: 20 },
+      nutrition: reserved.state.nutrition + 5,
+      health: reserved.state.health + 3,
+    })
+    expect(entered.state.moveNext).toBeUndefined()
+    expect(entered.record.seasons.at(-1)).toMatchObject({ optionalSlot: '対象外' })
+    expect(entered.record.seasons.at(-1)?.finish.annual).toBeUndefined()
+  })
+
+  it('園の任意枠はE27・E28・E32のみ。E28は丸2季節の後に一度だけ起きる', () => {
+    const entered = advance(readyForEntry(), 0.9)
+    const input = (sim: LifeSimulation) => ({
+      ...sim,
+      profile: sim.record.profile,
+      growth: sim.config.growth,
+      status: sim.record.status,
+      activity: '対象外' as const,
+      history: sim.record.seasons,
+      order: 0,
+      optionalSlotUsed: false,
+    })
+    const candidates = (sim: LifeSimulation) =>
+      collectCandidates(input(sim), sim.config.lottery).candidates.flatMap((row) =>
+        row.kind === 'イベント' ? [row.eventId] : [],
+      )
+    expect(candidates(entered)).toEqual(['E32']) // E27は直近の重複制限中
+    const spring = advance(entered, 0.99, 0.9)
+    expect(
+      spring.record.seasons
+        .at(-1)
+        ?.steps.some((step) => step.kind === '内部処理' && step.action === '環境更新'),
+    ).toBe(false)
+    expect(candidates(spring)).toEqual(['E27', 'E28', 'E32'])
+    const routine = advance(spring, 0, 0.9)
+    expect(events(routine)).toMatchObject([{ eventId: 'E27', routeKey: 'daily' }])
+    const popular = advance(spring, 0.53, 0.9)
+    expect(events(popular)).toMatchObject([{ eventId: 'E28', routeKey: 'known' }])
+    expect(popular.state).toEqual(routine.state)
+
+    const injured = advance(popular, 0.55, 0, 0.9)
+    expect(events(injured)).toMatchObject([{ eventId: 'E32', routeKey: 'zooInjury' }])
+    expect(injured.state.health).toBe(popular.state.health + 3 - 24)
+    expect(candidates(injured)).not.toContain('E28')
+    expect(injured.state.moveNext).toBeUndefined()
+    expect(injured.state.location).toEqual(entered.state.location)
+  })
+
+  it('未実行の入園予約や安全上限だけの季節は、園で過ごした期間に含めない', () => {
+    const reserved = readyForEntry()
+    const blocked = advance(withLimit(reserved, 20))
+    expect(events(blocked)).toMatchObject([{ eventId: 'E19', result: { key: 'limit' } }])
+    expect(blocked.state.moveNext).toBeUndefined()
+    expect(prepareReading(finished(blocked)).review).toMatchObject({
+      zooEnteredAt: undefined,
+      zooSeasons: 0,
+    })
+    expect(prepareReading(finished(blocked)).zooName).toBeUndefined()
+
+    const entered = advance(reserved, 0.9)
+    const limited = advance(withLimit(entered, 21))
+    expect(limited.record.ending).toMatchObject({ kind: '安全上限', recordKey: { t: 21 } })
+    expect(prepareReading(finished(limited)).review).toMatchObject({
+      zooEnteredAt: 20,
+      zooSeasons: 1,
+    })
+  })
+
+  it('園での死亡はE19を使い、名前と人気の記録は表示枠から省かれても再現する', () => {
+    function play() {
+      const entered = advance(readyForEntry(), 0.9)
+      const spring = advance(entered, 0.99, 0.9)
+      const popular = advance(spring, 0.53, 0.9)
+      return advance(popular, 0.55, 0, 0)
+    }
+    const dead = play()
+    expect(dead.record.ending).toMatchObject({ kind: '死亡', cause: '事故' })
+    expect(events(dead)).toMatchObject([
+      { eventId: 'E32', routeKey: 'zooInjury' },
+      { eventId: 'E19', after: { location: { kind: '園' } } },
+    ])
+    expect(dead.state.moveNext).toBeUndefined()
+    const life = finished(dead)
+    const reading = prepareReading(life, 2)
+    expect(reading.scenes.map((scene) => scene.season.t)).toEqual([0, 23])
+    expect(reading.review).toMatchObject({
+      careAdmissions: 1,
+      careReturns: 0,
+      zooEnteredAt: 20,
+      zooSeasons: 4,
+      becamePopular: true,
+    })
+    expect(reading.zooName).toBeDefined()
+    expect(prepareReading(life).zooName).toEqual(reading.zooName)
+    expect(finished(play())).toEqual(life)
+    expect(prepareReading(finished(play()), 2)).toEqual(reading)
+    expect(reading.scenes[1].entries.at(-1)?.line?.speaker).toBe('語り手')
+
+    const full = prepareReading(life)
+    const session = {
+      screen: 'playing' as const,
+      record: life,
+      birth: getBirthProfile(life),
+      reading: full,
+    }
+    const noop = () => {}
+    const scene = (index: number) =>
+      renderToStaticMarkup(
+        createElement(PlayingScreen, {
+          session,
+          index,
+          onMove: noop,
+          onReview: noop,
+          onProfile: noop,
+        }),
+      )
+    expect(scene(0)).not.toContain(`飼育名「${full.zooName}」`)
+    const arrival = scene(full.scenes.findIndex(({ season }) => season.t === 20))
+    expect(arrival).toContain('こもれびの丘動物園')
+    expect(arrival).toContain(`飼育名「${full.zooName}」（創作）`)
+    expect(arrival).toContain('大宮公園小動物園')
+    expect(scene(full.scenes.length - 1)).toContain('動物園で生涯を終えました')
+    const review = renderToStaticMarkup(
+      createElement(ReviewScreen, {
+        session,
+        failed: false,
+        onReplay: noop,
+        onBack: noop,
+        onTitle: noop,
+      }),
+    )
+    expect(review).toContain(`飼育名「${full.zooName}」（創作）`)
+    expect(review).toContain('5歳の冬に入園')
+    expect(review).toMatch(/園で(?:<!-- -->)?4(?:<!-- -->)?季節/)
+    expect(review).toContain('来園者の人気者になりました（創作）')
   })
 })

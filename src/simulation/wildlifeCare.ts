@@ -1,4 +1,5 @@
 import type { EventParameters } from '../data/eventParameters'
+import type { NextMove } from '../types/bear'
 import type { Facility } from '../types/environment'
 import { isConditionDepleted } from './bearCondition'
 import { isSingle } from './eventConditions'
@@ -111,7 +112,12 @@ export function resolveCapture(
   throw new Error('有効な処遇の候補がありません')
 }
 
-export function reserveCareExit(life: Random, input: SeasonProgress, parameters: EventParameters) {
+export function reserveCareExit(
+  life: Random,
+  input: SeasonProgress,
+  parameters: EventParameters,
+  facilities: readonly Facility[],
+) {
   const { state } = input
   const { location, t, health } = state
   if (location.kind !== '保護' || state.moveNext) return input
@@ -122,18 +128,21 @@ export function reserveCareExit(life: Random, input: SeasonProgress, parameters:
     health < readParameter(parameters, 'P31.minHealth', '閾値', '点')
   )
     return input
-  // Issue #29で入園先を追加するまでは、適用可能な行き先は野生だけ。
-  const options = readChoiceWeights(parameters, 'P31.destinations', ['wild', 'zoo'])
-  if (
-    !pickWeighted(
-      life,
-      options.filter((option) => option.key === 'wild'),
-    )
+  const zoo = facilities.find(
+    (facility) => facility.kind === '園' && facility.regionId === input.forest?.regionId,
   )
-    return input
+  const options = readChoiceWeights(parameters, 'P31.destinations', ['wild', 'zoo'])
+  const outcome = pickWeighted(
+    life,
+    options.filter((option) => option.key === 'wild' || zoo),
+  )
+  let moveNext: NextMove
+  if (outcome?.key === 'wild') moveNext = { kind: '野生', forestId: location.returnForestId }
+  else if (outcome?.key === 'zoo' && zoo) moveNext = { kind: '園', facilityId: zoo.id }
+  else return input
   const next = {
     ...input,
-    state: { ...state, moveNext: { kind: '野生' as const, forestId: location.returnForestId } },
+    state: { ...state, moveNext },
   }
   return recordInternal(input, next, '移動予約', '移動予約')
 }

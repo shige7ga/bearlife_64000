@@ -1,6 +1,6 @@
 import type { EventId } from '../types/common'
 import { stories } from '../data/stories'
-import { createRandomStreams } from '../simulation/random'
+import { createRandomStreams, pick } from '../simulation/random'
 import type {
   LifeRecord,
   SeasonRecord,
@@ -17,13 +17,14 @@ export type FinishedLife = Extract<LifeRecord, { status: '終了' }>
 export const presentationRules = {
   maxScenes: 24,
   versions: {
-    stories: 'forest-text-v2',
+    stories: 'life-text-v3',
     sceneSelection: 'season-scenes-v2',
-    findings: 'notes-v3',
-    sources: 'sources-v3',
-    cases: 'cases-v1',
+    findings: 'notes-v4',
+    sources: 'sources-v4',
+    cases: 'cases-v2',
   },
 }
+const zooNames = ['こはく', 'なずな', 'くるみ', 'しずく'] as const
 export const familyTitles: Partial<
   Record<NonNullable<InternalStep['reproductionResult']>, string>
 > = {
@@ -53,6 +54,7 @@ export interface LifeReading extends Pick<PresentationRecord, 'selections'> {
     notes: ReturnType<typeof markRepeated>
   })[]
   review: ReturnType<typeof createLifeReview>
+  zooName?: string
 }
 
 /** 省略する季節も含め、記録順に文章を確定してから表示枠を決める。 */
@@ -116,10 +118,12 @@ export function prepareReading(
     .slice(0, maxScenes)
     .sort((a, b) => a.season.t - b.season.t)
   const shownClaims = new Set<string>()
+  const review = createLifeReview(record, random)
   return {
     versions: presentationRules.versions,
     selections,
-    review: createLifeReview(record, random),
+    review,
+    zooName: review.zooEnteredAt === undefined ? undefined : pick(random, zooNames),
     scenes: chosen.map(({ season, entries }, i) => {
       const knowledge = sceneClaims(
         entries.map((entry) => entry.step),
