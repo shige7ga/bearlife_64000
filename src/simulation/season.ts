@@ -5,7 +5,7 @@ import type { Forest } from '../types/environment'
 import type { LifeEnding, LifeRecord, SeasonRecord } from '../types/record'
 import { isConditionDepleted, updateSeasonCondition } from './bearCondition'
 import { drawOptionalEvent } from './eventLottery'
-import type { LotteryConfig } from './eventLottery'
+import type { LotteryConfig, LotteryResult } from './eventLottery'
 import { resolveOptionalEvent } from './eventResolution'
 import { applyMilestones, recordBirth } from './milestones'
 import type { Random } from './random'
@@ -83,7 +83,11 @@ function updateBody(
   return recordInternal(family, next, '季節更新', '季節更新')
 }
 
-function progressSeason(simulation: LifeSimulation, input: SeasonProgress) {
+function progressSeason(
+  simulation: LifeSimulation,
+  input: SeasonProgress,
+  observeDraw?: (selection: LotteryResult) => void,
+) {
   const { life, config, record } = simulation
   const { lottery } = config
   const condition = { ...config.condition, parameters: lottery.parameters }
@@ -118,6 +122,7 @@ function progressSeason(simulation: LifeSimulation, input: SeasonProgress) {
     repeatEligibility: { E26: current.state.location.kind === '野生' },
   }
   const selection = drawOptionalEvent(life, eventInput, lottery)
+  observeDraw?.(selection)
   current = resolveOptionalEvent(life, eventInput, selection, lottery, condition, config.facilities)
   if (
     season === '秋' &&
@@ -148,7 +153,11 @@ function recordEnding(input: SeasonProgress, ending: LifeEnding) {
 }
 
 /** 1季節だけ進める。humanDeath は将来の処遇処理で既に死亡が確定した場合だけ使う。 */
-export function advanceLifeSeason(simulation: LifeSimulation, humanDeath = false): LifeSimulation {
+export function advanceLifeSeason(
+  simulation: LifeSimulation,
+  humanDeath = false,
+  observeDraw?: (selection: LotteryResult) => void,
+): LifeSimulation {
   const { record, state, config, life } = simulation
   if (record.status === '終了') return simulation
 
@@ -176,7 +185,7 @@ export function advanceLifeSeason(simulation: LifeSimulation, humanDeath = false
   } else {
     if (t === 0) current = recordBirth(current)
     else if (!humanDeath && !isConditionDepleted(state)) {
-      const result = progressSeason(simulation, current)
+      const result = progressSeason(simulation, current, observeDraw)
       current = result.current
       optionalSlot = result.optionalSlot
     }

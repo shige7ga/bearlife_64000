@@ -2,6 +2,7 @@ import { trialLifeConfig } from '../data/lifeSimulation'
 import type { LifeConfig } from '../data/lifeSimulation'
 import type { LifeRecord } from '../types/record'
 import type { RunSpec, RunVersions } from '../types/run'
+import type { LotteryResult } from './eventLottery'
 import { INITIAL_RULES_VERSION, startLife } from './initialProfile'
 import { RANDOM_VERSION } from './random'
 import { advanceLifeSeason } from './season'
@@ -64,10 +65,11 @@ export function startSimulation(
 export function simulateLife(
   run: RunSpec,
   config: LifeConfig = trialLifeConfig,
+  observeDraw?: (selection: LotteryResult) => void,
 ): Extract<LifeRecord, { status: '終了' }> {
   let simulation = startSimulation(run, config)
   while (simulation.record.status === '進行中') {
-    simulation = advanceLifeSeason(simulation)
+    simulation = advanceLifeSeason(simulation, false, observeDraw)
   }
   return simulation.record
 }
