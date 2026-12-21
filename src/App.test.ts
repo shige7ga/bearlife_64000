@@ -41,6 +41,10 @@ describe('クマ人生の入口', () => {
     expect(html).toContain('もう一度、生まれる')
     expect(html).toContain('すべての出来事を見る')
     expect(html).not.toContain('安全上限に達した')
+    expect(html).not.toContain('人間との関わり')
+    expect(html).not.toContain('F-origin')
+    expect(html).toContain('最後に暮らした場所 生まれた森')
+    expect(html.indexOf('もう一度、生まれる')).toBeLessThan(html.indexOf('人生の年表'))
   })
   it('タイトルと再試行の案内を描画するだけではシードを生成しない', () => {
     const generate = vi.spyOn(random, 'generateSeed')
@@ -181,6 +185,9 @@ describe('観察記録の表示', () => {
     expect(html).not.toContain('健康 70 →')
     expect(html).toContain('aria-valuenow="100"')
     expect(html).toContain('aria-valuenow="70"')
+    expect(html.indexOf('aria-label="場面の移動"')).toBeLessThan(
+      html.indexOf('class="knowledge-note'),
+    )
   })
 
   it('安全上限の場面は観察終了として表示し、最後のボタンで振り返りに進める', () => {

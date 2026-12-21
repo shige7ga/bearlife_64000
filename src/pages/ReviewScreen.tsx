@@ -63,6 +63,16 @@ export function ReviewScreen({
         ? '生まれた冬に、一生を終えました。'
         : `${getAge(t)}歳の${getSeason(t)}、${lastLocation?.kind === '園' ? '動物園で' : ''}一生を終えました。`
       : 'シミュレーションの安全上限に達したため、ここで観察を終えました。'
+  const lastPlace =
+    lastLocation?.kind === '野生'
+      ? lastLocation.forestId === record.profile.birthForestId
+        ? '生まれた森'
+        : '生まれた森から離れた森'
+      : lastLocation?.kind === '園'
+        ? '動物園'
+        : lastLocation?.kind === '保護'
+          ? '保護施設'
+          : undefined
   return (
     <section className="reading-page journal">
       <header>
@@ -81,17 +91,8 @@ export function ReviewScreen({
         <p>
           {birth.region}で誕生 · {birth.sex} · きょうだい{birth.siblings}頭
         </p>
-        <p>
-          出生した森 {record.profile.birthForestId} · 暮らした森 {review.forests}か所
-        </p>
-        <p>
-          最後に暮らした場所{' '}
-          {lastLocation?.kind === '野生'
-            ? `森 ${lastLocation.forestId}`
-            : lastLocation?.kind === '園'
-              ? '動物園'
-              : lastLocation?.kind}
-        </p>
+        <p>暮らした森 {review.forests}か所</p>
+        {lastPlace && <p>最後に暮らした場所 {lastPlace}</p>}
         <p>
           {review.timeline.some(
             (item) => item.step.kind === 'イベント' && item.step.eventId === 'E12',
@@ -135,20 +136,20 @@ export function ReviewScreen({
             <p>残された子たちのその後は分かりません。</p>
           )}
       </section>
-      <section className="my-8">
-        <h2 className="text-xl font-semibold">人間との関わり</h2>
-        {(review.appearances > 0 ||
-          review.captures > 0 ||
-          review.releases > 0 ||
-          review.protected) && (
+      {(review.appearances > 0 ||
+        review.captures > 0 ||
+        review.releases > 0 ||
+        review.protected) && (
+        <section className="my-8">
+          <h2 className="text-xl font-semibold">人間との関わり</h2>
           <p>
             出没 {review.appearances}回 · 捕獲 {review.captures}回 · 学習放獣 {review.releases}回
             {review.captures > 0 &&
               `（管理目的 ${review.managementCaptures}回・錯誤 ${review.incidentalCaptures}回・うち再捕獲 ${review.recaptures}回）`}
             {` · 保護 ${review.careAdmissions}回 · 治療後の野生復帰 ${review.careReturns}回`}
           </p>
-        )}
-      </section>
+        </section>
+      )}
       {review.zooEnteredAt !== undefined && (
         <section className="my-8">
           <h2 className="text-xl font-semibold">動物園での暮らし</h2>
@@ -184,6 +185,18 @@ export function ReviewScreen({
         </p>
         <p className="note">文章は記録をもとにした創作です。</p>
       </section>
+      <nav aria-label="振り返りからの移動" className="grid gap-3">
+        {failed && (
+          <p role="alert" className="text-center">
+            人生を始められませんでした。もう一度お試しください。
+          </p>
+        )}
+        <GameButton onClick={onReplay}>もう一度、生まれる</GameButton>
+        <GameButton back onClick={onBack}>
+          最後の場面に戻る
+        </GameButton>
+        <TitleButton onClick={onTitle} />
+      </nav>
       <section className="my-8">
         <h2 className="text-xl font-semibold">人生の年表</h2>
         <div className="chronicle">
@@ -219,14 +232,6 @@ export function ReviewScreen({
         )}
         review
       />
-      {failed && <p role="alert">人生を始められませんでした。もう一度お試しください。</p>}
-      <div className="grid gap-3">
-        <GameButton onClick={onReplay}>もう一度、生まれる</GameButton>
-        <GameButton back onClick={onBack}>
-          最後の場面に戻る
-        </GameButton>
-        <TitleButton onClick={onTitle} />
-      </div>
     </section>
   )
 }

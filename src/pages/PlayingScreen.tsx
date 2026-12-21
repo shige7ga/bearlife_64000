@@ -1,4 +1,4 @@
-import { GameButton } from '../components/GameButton'
+import { BackButton, GameButton } from '../components/GameButton'
 import { StatusGauge } from '../components/StatusGauge'
 import { KnowledgeNote } from '../components/KnowledgeNote'
 import { PixelArt, SceneIllustration } from '../components/PixelArt'
@@ -157,28 +157,28 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
         </p>
       )}
       <p className="note my-3">状況描写とセリフは創作です。</p>
-      <KnowledgeNote
-        knowledge={knowledge}
-        repeated={notes.filter((note) => note.repeated).map((note) => note.id)}
-        showPoints
-      />
-      <nav aria-label="場面の移動" className="my-5 flex items-center gap-4">
-        <button
-          className="back-button m-0 shrink-0 disabled:opacity-45"
+      <nav aria-label="場面の移動" className="scene-navigation my-5 flex items-center gap-4">
+        <BackButton
+          className="m-0 shrink-0 disabled:opacity-45"
           disabled={index === 0}
           onClick={() => onMove(-1)}
         >
           ← 前へ
-        </button>
+        </BackButton>
         <GameButton onClick={last ? onReview : () => onMove(1)}>
           {last ? '人生を振り返る' : '次の出来事へ'}
         </GameButton>
       </nav>
       {index === 0 && (
-        <button className="back-button" onClick={onProfile}>
+        <BackButton className="mt-0 mb-5" onClick={onProfile}>
           誕生プロフィールに戻る
-        </button>
+        </BackButton>
       )}
+      <KnowledgeNote
+        knowledge={knowledge}
+        repeated={notes.filter((note) => note.repeated).map((note) => note.id)}
+        showPoints
+      />
     </section>
   )
 }

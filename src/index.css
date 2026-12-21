@@ -23,7 +23,7 @@
     @apply cursor-pointer touch-manipulation select-none;
   }
 
-  button:focus-visible {
+  :where(button, summary, a):focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 4px;
   }
@@ -162,17 +162,18 @@
   overflow-wrap: anywhere;
 }
 .journal progress {
+  --track-color: color-mix(in srgb, var(--color-sage) 40%, var(--color-paper));
   display: block;
   appearance: none;
   width: 100%;
   height: 4px;
   margin-block: 0.65rem;
   border: 0;
-  background-color: var(--color-sage);
+  background-color: var(--track-color);
   color: var(--color-forest);
 }
 .journal progress::-webkit-progress-bar {
-  background: var(--color-sage);
+  background: var(--track-color);
 }
 .journal progress::-webkit-progress-value {
   background: var(--color-forest);
@@ -213,12 +214,13 @@
   border-block: 1px solid var(--color-sage);
   padding-block: 0.4rem;
 }
-.knowledge-note summary {
+.journal summary {
   cursor: pointer;
+  min-block-size: 2.75rem;
   padding-block: 0.5rem;
   font-weight: 600;
   color: var(--color-forest);
 }
-.journal nav .game-button {
+.scene-navigation .game-button {
   margin-right: 0;
 }

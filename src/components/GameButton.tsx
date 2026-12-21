@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 
 interface ButtonProps {
   children: string
@@ -33,7 +33,7 @@ export function GameButton({ children, onClick, back = false }: ButtonProps) {
 
 export function TitleButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" className="back-button" onClick={singleClick(onClick)}>
+    <BackButton onClick={onClick}>
       <svg
         className="size-4"
         viewBox="0 0 20 20"
@@ -45,6 +45,29 @@ export function TitleButton({ onClick }: { onClick: () => void }) {
         <path d="M17 10H3m6-6-6 6 6 6" />
       </svg>
       タイトルに戻る
+    </BackButton>
+  )
+}
+
+export function BackButton({
+  children,
+  onClick,
+  className = '',
+  disabled = false,
+}: {
+  children: ReactNode
+  onClick: () => void
+  className?: string
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      className={`back-button ${className}`}
+      onClick={singleClick(onClick)}
+      disabled={disabled}
+    >
+      {children}
     </button>
   )
 }
