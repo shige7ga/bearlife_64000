@@ -68,7 +68,7 @@ React・TypeScript・Viteを使い、Docker Composeで開発しています。**
 | [docs/data-sources.md](docs/data-sources.md) | 出典ID別の論文・公的資料・報道、適用範囲と更新手順 |
 | [docs/regional-research.md](docs/regional-research.md) | 6地方の研究・保護管理、四国の個体群、地域の出来事 |
 | [docs/development.md](docs/development.md) | 開発方針、Git運用、段階的な開発手順、Issue候補 |
-| [docs/deployment.md](docs/deployment.md) | Cloudflareの設定、GitHub接続、初回公開、自動デプロイと復旧手順 |
+| [docs/deployment.md](docs/deployment.md) | Cloudflareの設定、GitHub接続、初回公開、SNS・検索向けの公開前確認と復旧手順 |
 
 ## 開発開始（WSL2のUbuntu）
 
@@ -168,3 +168,5 @@ deploy:dry-runは既存のdist/を検証するため、先にbuildが必要で�
 DockerではNode.js 24.24.0 / npm 11.21.3を使用します。Cloudflareには.node-versionとpackageManager: npm@11.21.3を読み込ませ、標準環境のnpmとの差を避けます。詳細と管理画面に入力する値は[公開手順](docs/deployment.md)を参照してください。
 
 初回公開はユーザーから完了の報告を受けています。公開URL、mainの更新後の自動デプロイ、ロールバックの実行結果は未確認です。
+
+正式公開に向け、共有画像・ファビコン・検索用メタデータと、タイトル画面の「このゲームについて・利用案内」を整備しました。公開前に、確認した本番URLをCloudflareのビルド変数 `PUBLIC_SITE_URL` に設定してください。[公開前の確認手順](docs/deployment.md#sns共有と検索設定)
