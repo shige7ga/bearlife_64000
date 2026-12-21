@@ -1,5 +1,6 @@
 import { GameButton } from '../components/GameButton'
 import { PixelArt } from '../components/PixelArt'
+import { SiteInformation } from '../components/SiteInformation'
 
 interface TitleScreenProps {
   onStart: () => void
@@ -61,6 +62,7 @@ export function TitleScreen({ onStart, failed }: TitleScreenProps) {
         </div>
         <p>クマの生態研究をもとに、仮定と創作を交えています。</p>
         <p>一頭の記録を、自分のペースで読み進められます。</p>
+        <SiteInformation />
       </footer>
     </section>
   )
