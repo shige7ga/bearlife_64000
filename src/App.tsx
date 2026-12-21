@@ -38,6 +38,7 @@ function App() {
 
   function returnToTitle() {
     starting.current = false
+    setFailed(false)
     setSession({ screen: 'title' })
   }
 
@@ -82,7 +83,10 @@ function App() {
           session={session}
           failed={failed}
           onReplay={replay}
-          onBack={() => setSession({ ...session, screen: 'playing' })}
+          onBack={() => {
+            setFailed(false)
+            setSession({ ...session, screen: 'playing' })
+          }}
           onTitle={returnToTitle}
         />
       )}

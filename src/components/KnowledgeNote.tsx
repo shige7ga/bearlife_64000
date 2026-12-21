@@ -51,7 +51,7 @@ export function KnowledgeNote({
       <details>
         <summary>
           {review && <PixelArt id="research" className="art-icon" />}
-          {review ? 'この人生に関連する生態と出典' : '研究・出典を詳しく見る'}
+          {review ? 'この人生の生態と出典' : '研究・出典を詳しく見る'}
         </summary>
         {later.length > 0 && <p className="note">前の場面にも登場した知見を含みます。</p>}
         <div className="space-y-4">
