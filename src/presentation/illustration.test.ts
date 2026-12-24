@@ -52,6 +52,21 @@ describe('人生記録の挿絵', () => {
     })
   })
 
+  it.each(['encounter', 'mated'])('夏に記録された出会い（%s）にだけ専用の挿絵を選ぶ', (result) => {
+    const encounter = occurred('E14', 1, result)
+    expect(lifeIllustration(18, independent, 'メス', [encounter])).toEqual({
+      landscape: 'courtship',
+    })
+    expect(lifeIllustration(18, independent, 'メス')).toEqual({
+      bear: 'adult',
+      landscape: 'summer',
+    })
+    expect(lifeIllustration(19, independent, 'メス', [occurred('E15')]).landscape).toBe('autumn')
+    expect(
+      lifeIllustration(22, { ...independent, location: zoo }, 'メス', [encounter]).landscape,
+    ).toBe('zoo')
+  })
+
   it('実際に起きた出来事に優先順で1点だけ添え、未割り当ての出来事には添えない', () => {
     const birth = { ...first, t: 20, steps: [occurred('E10', 1), occurred('E16', 2)] }
     expect(sceneEventIcon(birth)).toEqual({ icon: 'nursing', order: 2 })

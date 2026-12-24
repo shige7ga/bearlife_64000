@@ -6,7 +6,7 @@ import { trialEvents } from '../data/events'
 import { milestoneNames } from '../data/stories'
 import { createLifeRun, simulateLife } from '../simulation/lifeSimulation'
 import type { EventOccurrence } from '../types/record'
-import { claimId, isSourceUrl, knowledgeCatalog, markRepeated, sceneClaims } from './knowledge'
+import { claimId, isSourceUrl, knowledgeCatalog, sceneClaims } from './knowledge'
 import { prepareReading } from './presentation'
 
 const run = createLifeRun('42')
@@ -62,9 +62,6 @@ describe('生態解説と出典', () => {
     const notes = sceneClaims([event('E08'), event('E09'), event('E10'), event('E18')], life)
     expect(notes.claims.map((note) => note.id)).toEqual(['B06/oak', 'B08/winter', 'B07/reserve'])
     expect(notes.sources.map((item) => item.source.id)).toEqual(['S05', 'S01', 'S25'])
-    const seen = new Set<string>()
-    expect(markRepeated(notes, seen).map((note) => note.repeated)).toEqual([false, false, false])
-    expect(markRepeated(notes, seen).map((note) => note.repeated)).toEqual([true, true, true])
   })
 
   it('安全上限や異なる経路では寿命・死亡の研究を表示しない', () => {
@@ -105,13 +102,12 @@ describe('生態解説と出典', () => {
     expect(sceneClaims([winter], life, undefined, catalog).claims).toEqual([])
   })
 
-  it('研究・仮定・実例を区別し、資料に新しいタブでアクセスできる', () => {
+  it('研究と実例の要旨に、それぞれの出典を結び付ける', () => {
     const knowledge = sceneClaims([event('E16'), event('E29')], life)
     const html = renderToStaticMarkup(createElement(KnowledgeNote, { knowledge }))
     for (const label of [
       '科学的事実',
       '研究上の推定',
-      'ゲーム上の仮定',
       '実際に報告されたクマの事例',
       'この人生とは別に報告された事例',
       '2011-02',
@@ -122,11 +118,62 @@ describe('生態解説と出典', () => {
       'rel="noopener noreferrer"',
     ])
       expect(html).toContain(label)
+    expect(html).not.toMatch(/ゲーム上の仮定|B\d{2}\/|[>（ ·]S\d{2}[<） ·]|C-shikoku-camera/)
+    const summaries = [
+      ...html.matchAll(
+        /<summary>([^<]*)(?:<span[^>]*>[^<]*<\/span>)?<\/summary><ul aria-label="この説明の出典"[^>]*>(.*?)<\/ul>/g,
+      ),
+    ]
+    const blocks = [
+      ...knowledge.claims.map(({ claim }) => ({
+        text: claim.text,
+        sourceIds: claim.citations.map(({ sourceId }) => sourceId),
+      })),
+      ...knowledge.examples.map((example) => ({
+        text: example.summary,
+        sourceIds: example.sourceIds,
+      })),
+    ]
+    expect(summaries.map(([, summary]) => summary)).toEqual(blocks.map(({ text }) => text))
+    blocks.forEach(({ sourceIds }, index) => {
+      expect(summaries[index][2].match(/href="[^"]+"/g)).toEqual(
+        sourceIds.map((id) => `href="${knowledgeCatalog.sources[id]?.url}"`),
+      )
+    })
     expect(
       renderToStaticMarkup(
         createElement(KnowledgeNote, { knowledge: sceneClaims([event('E21')], life) }),
       ),
     ).toBe('')
+  })
+
+  it('豆知識全体と個々の要旨を折りたたみ、要旨の下に詳細を置く', () => {
+    const knowledge = sceneClaims([event('E01')], life)
+    const html = renderToStaticMarkup(createElement(KnowledgeNote, { knowledge }))
+    expect(html).toMatch(/<details><summary>.*?森の豆知識<\/summary>/)
+    expect(html).toContain('<summary>ツキノワグマは冬眠穴で子を産みます。')
+    expect(html.match(/<details\b[^>]*>/g)).toHaveLength(2)
+    expect(html).not.toMatch(/<details\b[^>]*\sopen(?:[=\s>])/)
+    expect(html).not.toContain('研究・出典を詳しく見る')
+    let previous = -1
+    for (const text of [
+      'ツキノワグマは冬眠穴で子を産みます。',
+      'クマ類の出没対応マニュアル－改定版－',
+      '環境省自然環境局（2021）',
+      '第IV章 pp.74–78',
+      '対象 ニホンツキノワグマ（野生） · 日本',
+      '標本・資料 国内の生活史資料',
+      '生まれる日や頭数には個体差があります。',
+    ]) {
+      const position = html.indexOf(text)
+      expect(position, text).toBeGreaterThan(previous)
+      previous = position
+    }
+
+    const review = renderToStaticMarkup(createElement(KnowledgeNote, { knowledge, review: true }))
+    expect(review).toContain('<details>')
+    expect(review).toContain('この人生の生態と出典')
+    expect(review).toContain('生まれる日や頭数には個体差があります。')
   })
 
   it('E07は確認済みの西中国山地の知見とゲーム上の採食加点を分けて示す', () => {
@@ -140,7 +187,7 @@ describe('生態解説と出典', () => {
     })
   })
 
-  it('解説の準備は同じ人生を再現し、前後に移動しても初出情報を変えない', () => {
+  it('同じ人生から同じ場面と生態解説を準備できる', () => {
     const snapshot = structuredClone(life)
     const reading = prepareReading(life)
     expect(prepareReading(life)).toEqual(reading)

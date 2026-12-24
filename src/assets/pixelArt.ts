@@ -7,6 +7,7 @@ import adult from './bears/adult.svg'
 import birthDen from './scenes/birth-den.svg'
 import spring from './scenes/spring.svg'
 import summer from './scenes/summer.svg'
+import courtship from './scenes/courtship.svg'
 import autumn from './scenes/autumn.svg'
 import winter from './scenes/winter.svg'
 import care from './scenes/care.svg'
@@ -32,6 +33,7 @@ export const pixelArt = {
   birthDen: { src: birthDen, ...sceneSize },
   spring: { src: spring, ...sceneSize },
   summer: { src: summer, ...sceneSize },
+  courtship: { src: courtship, ...sceneSize },
   autumn: { src: autumn, ...sceneSize },
   winter: { src: winter, ...sceneSize },
   care: { src: care, ...sceneSize },

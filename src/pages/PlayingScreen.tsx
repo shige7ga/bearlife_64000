@@ -2,6 +2,7 @@ import { BackButton, GameButton } from '../components/GameButton'
 import { StatusGauge } from '../components/StatusGauge'
 import { KnowledgeNote } from '../components/KnowledgeNote'
 import { PixelArt, SceneIllustration } from '../components/PixelArt'
+import { SiteInformation } from '../components/SiteInformation'
 import { trialLifeConfig } from '../data/lifeSimulation'
 import { eventName } from '../data/stories'
 import type { GameSession } from '../gameSession'
@@ -37,10 +38,9 @@ function family(state: SeasonSnapshot) {
 }
 export function PlayingScreen({ session, index, onMove, onReview, onProfile }: Props) {
   const { record, reading, birth } = session
-  const { season, elapsed, entries, knowledge, notes } = reading.scenes[index]
+  const { season, elapsed, entries, knowledge } = reading.scenes[index]
   const { t, finish } = season
-  const count = reading.scenes.length
-  const last = index === count - 1
+  const last = index === reading.scenes.length - 1
   const where = finish.location
   const facility =
     where.kind === '野生'
@@ -55,23 +55,16 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
       ? trialLifeConfig.initial.birthplace.region.name
       : '地域不明'
   const seasonName = getSeason(t)
-  const illustration = lifeIllustration(t, finish, record.profile.sex)
+  const illustration = lifeIllustration(t, finish, record.profile.sex, season.steps)
   const eventIcon = sceneEventIcon(season)
   return (
     <section className="reading-page journal">
       <header>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <span className="font-serif font-bold">64000分の1{'　'}クマ人生シミュレーション</span>
-          <span className="note">
-            場面 <b>{index + 1}</b> / {count}
-          </span>
-        </div>
-        <progress aria-label="読み進めた場面" value={index + 1} max={count} />
-        <p className="subtitle mt-6">
+        <p className="subtitle mt-0">
           {!elapsed
             ? '生まれた季節'
             : elapsed === 1
-              ? '次の季節へ'
+              ? 'ひとつ季節が巡りました'
               : `前の場面から${elapsed}季節が経過`}
         </p>
         <div className="scene-heading">
@@ -87,12 +80,12 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
                 family(finish),
               ]
                 .filter(Boolean)
-                .join('　·　')}
+                .join(' · ')}
             </p>
             {where.kind === '園' && (
               <p className="note">
                 {facility?.name && `${facility.name} · `}
-                {reading.zooName && `飼育名「${reading.zooName}」（創作） · `}
+                {reading.zooName && `飼育名「${reading.zooName}」 · `}
                 {getAge(where.enteredAt)}歳の{getSeason(where.enteredAt)}に入園
               </p>
             )}
@@ -103,7 +96,6 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
       <section aria-label="季節終了時の状態" className="my-5 border-y border-sage py-4 grid gap-2">
         <StatusGauge label="栄養状態" value={finish.nutrition} max={birth.maxPoints} />
         <StatusGauge label="健康状態" value={finish.health} max={birth.maxPoints} />
-        <p className="note">季節終了時の点数 · ゲーム上の仮定</p>
       </section>
       <div className="chronicle">
         {entries.map(({ step, description, line }) => {
@@ -136,7 +128,7 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
                   <small>{line.speaker}</small>「{line.text}」
                 </blockquote>
               )}
-              {result && <p className="note">記録 · {result}</p>}
+              {result && <p className="note mt-1">{result}</p>}
               {changes(step).map((change) => (
                 <p className="note font-semibold" key={change}>
                   {change}
@@ -156,8 +148,10 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
             '残された子のその後は不明です。'}
         </p>
       )}
-      <p className="note my-3">状況描写とセリフは創作です。</p>
-      <nav aria-label="場面の移動" className="scene-navigation my-5 flex items-center gap-4">
+      <nav
+        aria-label="場面の移動"
+        className="scene-navigation my-5 flex items-center gap-2 sm:gap-4"
+      >
         <BackButton
           className="m-0 shrink-0 disabled:opacity-45"
           disabled={index === 0}
@@ -174,11 +168,10 @@ export function PlayingScreen({ session, index, onMove, onReview, onProfile }: P
           誕生プロフィールに戻る
         </BackButton>
       )}
-      <KnowledgeNote
-        knowledge={knowledge}
-        repeated={notes.filter((note) => note.repeated).map((note) => note.id)}
-        showPoints
-      />
+      <KnowledgeNote knowledge={knowledge} />
+      <footer>
+        <SiteInformation />
+      </footer>
     </section>
   )
 }

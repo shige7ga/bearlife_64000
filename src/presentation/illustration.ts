@@ -14,9 +14,24 @@ const landscapeBySeason = {
 type IllustrationState = Pick<SeasonSnapshot, 'mother' | 'reproduction' | 'location'>
 
 /** 所在や家族は画面に表示する記録の時点と揃える。 */
-export function lifeIllustration(t: number, state: IllustrationState, sex: Sex) {
-  const { stage, season, isBirth, isMature } = getTimeInfo(t, sex, trialGrowthConfig)
+export function lifeIllustration(
+  t: number,
+  state: IllustrationState,
+  sex: Sex,
+  steps: SeasonRecord['steps'] = [],
+): { bear?: PixelArtId; landscape: PixelArtId } {
   const { location, mother, reproduction } = state
+  if (
+    location.kind === '野生' &&
+    steps.some(
+      (step) =>
+        step.kind === 'イベント' && step.eventId === 'E14' && step.before.location.kind === '野生',
+    )
+  ) {
+    return { landscape: 'courtship' }
+  }
+
+  const { stage, season, isBirth, isMature } = getTimeInfo(t, sex, trialGrowthConfig)
   let bear: PixelArtId = isMature ? 'adult' : 'young'
   if (isBirth) bear = 'newborn'
   else if (

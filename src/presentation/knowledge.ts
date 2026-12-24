@@ -100,11 +100,3 @@ export function sceneClaims(
     sources: [...bibliography.values()],
   }
 }
-
-export function markRepeated(notes: ReturnType<typeof sceneClaims>, seen: Set<string>) {
-  return notes.claims.map(({ id, ...note }) => {
-    const repeated = seen.has(id)
-    seen.add(id)
-    return { id, ...note, repeated }
-  })
-}

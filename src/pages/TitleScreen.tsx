@@ -12,17 +12,23 @@ export function TitleScreen({ onStart, failed }: TitleScreenProps) {
     <section className="reading-page text-center">
       <header className="title-heading">
         <PixelArt id="title" className="w-[min(64vw,16.5rem)]" />
-        <h1 id="screen-title" className="game-title">
-          <span className="block">64000分の1</span>{' '}
+        <h1
+          id="screen-title"
+          className="game-title"
+          aria-label="64000分の1　クマ人生シミュレーション"
+        >
+          <span className="game-title-ratio">
+            64000<span className="game-title-connector">分の</span>
+            <span className="text-forest">1</span>
+          </span>{' '}
           <span className="game-title-subtitle">クマ人生シミュレーション</span>
         </h1>
-        <p className="subtitle">現在はニホンツキノワグマの人生を体験できます。</p>
       </header>
 
       <p className="introduction">
         ある冬、あなたは森の中で生まれます。
         <br />
-        何を食べ、どこを歩き、誰と出会うのか。
+        何を食べ、どこを歩き、誰と出会う？
         <br />
         一頭のクマの目で、四季をたどります。
       </p>
@@ -60,7 +66,7 @@ export function TitleScreen({ onStart, failed }: TitleScreenProps) {
             <path d="M15 12Q14 2 27 1Q26 13 15 12" fill="var(--color-accent)" />
           </svg>
         </div>
-        <p>クマの生態研究をもとに、仮定と創作を交えています。</p>
+        <p>現在はニホンツキノワグマの人生を体験できます。</p>
         <p>一頭の記録を、自分のペースで読み進められます。</p>
         <SiteInformation />
       </footer>

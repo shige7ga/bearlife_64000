@@ -61,22 +61,39 @@
     @apply mx-0 mr-2 inline-block w-6 align-middle;
   }
 
-  .game-title,
+  .game-title {
+    @apply font-serif text-ink;
+    margin-block-start: clamp(0.5rem, 2.5svh, 1.25rem);
+    font-weight: 600;
+    line-height: 1.12;
+  }
+
+  .game-title-ratio {
+    display: block;
+    font-family: Georgia, var(--font-serif);
+    font-size: clamp(2.85rem, 13vw, 5.5rem);
+    font-variant-numeric: lining-nums proportional-nums;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .game-title-connector {
+    margin-inline: 0.12em;
+    font-family: var(--font-serif);
+    font-size: 0.58em;
+    letter-spacing: 0.03em;
+  }
+
   .game-title-subtitle {
     display: block;
-    font-size: clamp(1.05rem, 4.2vw, 1.65rem);
-    letter-spacing: 0.05em;
+    margin-block-start: 0.55em;
+    font-size: clamp(1.05rem, 4.2vw, 1.6rem);
+    letter-spacing: 0.1em;
   }
 
   .page-title {
     @apply mt-4 font-serif font-bold text-ink;
     line-height: 1.4;
-  }
-
-  .game-title {
-    font-size: clamp(2rem, 9vw, 4.25rem);
-    letter-spacing: 0.13em;
-    padding-left: 0.13em;
   }
 
   .page-title {
@@ -144,11 +161,11 @@
     }
 
     .game-title {
-      @apply mt-0 text-[2.5rem];
+      margin-block-start: 0;
     }
 
-    .title-heading .subtitle {
-      grid-column: 1 / -1;
+    .game-title-ratio {
+      font-size: clamp(2.6rem, 10vw, 3.5rem);
     }
 
     .introduction {
@@ -160,26 +177,6 @@
 .journal {
   justify-content: flex-start;
   overflow-wrap: anywhere;
-}
-.journal progress {
-  --track-color: color-mix(in srgb, var(--color-sage) 40%, var(--color-paper));
-  display: block;
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  margin-block: 0.65rem;
-  border: 0;
-  background-color: var(--track-color);
-  color: var(--color-forest);
-}
-.journal progress::-webkit-progress-bar {
-  background: var(--track-color);
-}
-.journal progress::-webkit-progress-value {
-  background: var(--color-forest);
-}
-.journal progress::-moz-progress-bar {
-  background: var(--color-forest);
 }
 .chronicle article {
   position: relative;
@@ -214,6 +211,11 @@
   border-block: 1px solid var(--color-sage);
   padding-block: 0.4rem;
 }
+.knowledge-meta {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
 .journal summary {
   cursor: pointer;
   min-block-size: 2.75rem;
@@ -221,6 +223,13 @@
   font-weight: 600;
   color: var(--color-forest);
 }
+.knowledge-entry > summary {
+  @apply border-t border-sage/80 font-medium text-ink;
+}
+.knowledge-entry > summary::marker {
+  color: var(--color-forest);
+}
 .scene-navigation .game-button {
+  @apply ps-3 text-base sm:ps-11 sm:text-lg;
   margin-right: 0;
 }
