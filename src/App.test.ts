@@ -52,6 +52,10 @@ describe('クマ人生の入口', () => {
     expect(title).toContain('64000分の1')
     expect(title).toContain('クマ人生シミュレーション')
     expect(title).toContain('現在はニホンツキノワグマの人生を体験できます。')
+    expect(title.indexOf('現在はニホンツキノワグマの人生を体験できます。')).toBeGreaterThan(
+      title.indexOf('<footer'),
+    )
+    expect(title).not.toContain('Cloudflare')
     expect(title).toContain('生まれる')
     expect(title).toContain('1〜5分')
     expect(title).toContain('自分のペースで')
@@ -105,6 +109,7 @@ describe('クマ人生の入口', () => {
     expect(html).toContain('aria-valuenow="43"')
     expect(html).toContain('aria-valuenow="72"')
     expect(html).toContain('冬の森に生まれました')
+    expect(html).toContain('表現とゲーム上の仮定')
     expect(html).toContain('人生を始める')
     expect(html).toContain('タイトルに戻る')
   })
@@ -146,6 +151,15 @@ describe('観察記録の表示', () => {
         }),
       )
     const first = show(0)
+    const footerStart = first.indexOf('<footer')
+    const sceneBody = first.slice(0, footerStart)
+    const footer = first.slice(footerStart)
+    expect(sceneBody).not.toMatch(
+      /<progress|読み進めた場面|>記録 ·|季節終了時の点数|状況描写.*創作/,
+    )
+    expect(sceneBody).toContain('母の乳を飲む')
+    expect(footer).toContain('実測された体重変化ではありません')
+    expect(footer).toContain('表現とゲーム上の仮定')
     expect(show(1)).not.toBe(first)
     expect(show(0)).toBe(first)
     renderToStaticMarkup(

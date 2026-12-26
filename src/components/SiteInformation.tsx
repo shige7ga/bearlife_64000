@@ -1,6 +1,10 @@
+import { gameAssumptions } from '../data/knowledge'
+
+const { P06: conditionPoints, P14: nutritionChange, ...otherAssumptions } = gameAssumptions
+
 export function SiteInformation() {
   return (
-    <details className="mt-4 border-t border-sage/80 text-left text-ink">
+    <details className="note mt-4 border-t border-sage/80 text-left text-wrap text-ink">
       <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-forest underline-offset-4 hover:underline">
         このゲームについて・利用案内
       </summary>
@@ -9,10 +13,30 @@ export function SiteInformation() {
           <h2 className="font-bold">このゲームについて</h2>
           <p>ニホンツキノワグマの一生をたどり、季節の暮らしや生態研究に触れる観察型ゲームです。</p>
         </section>
+        <section className="space-y-2">
+          <h2 className="font-bold">表現とゲーム上の仮定</h2>
+          <p>状況描写やセリフ、動物園での名前や人気にまつわる物語は創作です。</p>
+          <p>
+            {conditionPoints}
+            誕生プロフィールでは誕生時、人生の場面ではその季節の終わりの点数を示します。
+          </p>
+          <p>{nutritionChange}</p>
+          <p>出来事の発生条件や確率には、ゲーム用の設定を使っています。</p>
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-forest">
+              そのほかのゲーム上の仮定
+            </summary>
+            <ul className="list-disc space-y-1 pl-5">
+              {Object.entries(otherAssumptions).map(([id, explanation]) => (
+                <li key={id}>{explanation}</li>
+              ))}
+            </ul>
+          </details>
+        </section>
         <section>
           <h2 className="font-bold">免責事項</h2>
           <p>
-            生態研究を参考にしたシミュレーションです。確率や栄養・健康の数値はゲーム上の仮定を含み、状況描写やセリフには創作が含まれます。実際のクマの行動、個体数、寿命などを正確に予測するものではありません。野生のクマに遭遇した際の安全対策を指導するものでもありません。
+            生態研究を参考にしたシミュレーションです。実際のクマの行動、個体数、寿命などを正確に予測するものではありません。野生のクマに遭遇した際の安全対策を指導するものでもありません。
           </p>
         </section>
         <section>
@@ -21,8 +45,7 @@ export function SiteInformation() {
             このゲームではアカウント登録や個人情報の入力は不要です。ゲーム自体はアクセス解析やCookieを使用せず、人生の記録はブラウザ内で一時的に扱い、再読み込みすると失われます。
           </p>
           <p className="mt-2">
-            ページや画像などは Cloudflare から配信されます。配信や安全性の確保のため、Cloudflare
-            がアクセスに伴う通信情報を処理する場合があります。Cookieやログの取り扱いは配信側の設定によって異なります。出典などの外部リンクを開いた場合は、リンク先の方針が適用されます。
+            ページや画像の配信と安全性の確保のため、配信サービスがアクセスに伴う通信情報を処理する場合があります。Cookieやログの取り扱いは配信側の設定によって異なります。出典などの外部リンクを開いた場合は、リンク先の方針が適用されます。
           </p>
           <p className="mt-2">
             <a
@@ -31,7 +54,7 @@ export function SiteInformation() {
               target="_blank"
               rel="noreferrer"
             >
-              Cloudflareのプライバシーポリシー（外部サイト）
+              配信サービスのプライバシーポリシー（外部サイト）
             </a>
           </p>
         </section>
@@ -44,7 +67,7 @@ export function SiteInformation() {
         <section>
           <h2 className="font-bold">研究・出典の取り扱い</h2>
           <p>
-            ゲーム内の生態解説から研究や公的資料の出典を確認できます。確認された知見、研究上の推定、ゲーム上の仮定、創作を区別して掲載しています。
+            ゲーム内の生態解説では、科学的事実と研究上の推定を区別し、それぞれの出典を示しています。
           </p>
         </section>
       </div>

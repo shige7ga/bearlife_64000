@@ -19,13 +19,13 @@ export function SceneIllustration({
   bear,
   landscape,
 }: {
-  bear: PixelArtId
+  bear?: PixelArtId
   landscape: PixelArtId
 }) {
   return (
     <div className="scene-illustration">
       <PixelArt id={landscape} className="w-full" />
-      <PixelArt id={bear} className="scene-bear" />
+      {bear && <PixelArt id={bear} className="scene-bear" />}
     </div>
   )
 }

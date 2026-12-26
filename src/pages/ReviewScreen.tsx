@@ -1,5 +1,6 @@
 import { KnowledgeNote } from '../components/KnowledgeNote'
 import { SceneIllustration } from '../components/PixelArt'
+import { SiteInformation } from '../components/SiteInformation'
 import { lifeIllustration } from '../presentation/illustration'
 import { sceneClaims } from '../presentation/knowledge'
 import { GameButton, TitleButton } from '../components/GameButton'
@@ -37,6 +38,7 @@ export function ReviewScreen({
           highlight.key.t,
           { ...moment, location: moment.location },
           record.profile.sex,
+          [highlight.step],
         )
       : undefined
   const selection = reading.selections.find(
@@ -84,7 +86,7 @@ export function ReviewScreen({
       </header>
       <section className="my-8">
         <h2 className="text-xl font-semibold">人生の概要</h2>
-        <p>
+        <p className="font-semibold">
           最後の季節 {getAge(t)}歳・{getSeason(t)}（誕生から{t}季節経過）
         </p>
         {record.ending.kind === '死亡' && <p>死因 {record.ending.cause}</p>}
@@ -153,12 +155,12 @@ export function ReviewScreen({
       {review.zooEnteredAt !== undefined && (
         <section className="my-8">
           <h2 className="text-xl font-semibold">動物園での暮らし</h2>
-          {reading.zooName && <p>飼育名「{reading.zooName}」（創作）</p>}
+          {reading.zooName && <p>飼育名「{reading.zooName}」</p>}
           <p>
             {getAge(review.zooEnteredAt)}歳の{getSeason(review.zooEnteredAt)}に入園 · 園で
             {review.zooSeasons}季節
           </p>
-          {review.becamePopular && <p>来園者の人気者になりました（創作）。</p>}
+          {review.becamePopular && <p>来園者の人気者になりました。</p>}
         </section>
       )}
       <section className="my-8">
@@ -183,7 +185,6 @@ export function ReviewScreen({
               ? '冬の寝床で始まった、一頭のクマの記録です。'
               : '季節を重ねながら、森での足取りが記録されました。'}
         </p>
-        <p className="note">文章は記録をもとにした創作です。</p>
       </section>
       <nav aria-label="振り返りからの移動" className="grid gap-3">
         {failed && (
@@ -232,6 +233,9 @@ export function ReviewScreen({
         )}
         review
       />
+      <footer>
+        <SiteInformation />
+      </footer>
     </section>
   )
 }

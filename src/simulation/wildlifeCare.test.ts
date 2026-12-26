@@ -437,7 +437,7 @@ describe('保護から動物園へ', () => {
     expect(scene(0)).not.toContain(`飼育名「${full.zooName}」`)
     const arrival = scene(full.scenes.findIndex(({ season }) => season.t === 20))
     expect(arrival).toContain('こもれびの丘動物園')
-    expect(arrival).toContain(`飼育名「${full.zooName}」（創作）`)
+    expect(arrival).toContain(`飼育名「${full.zooName}」`)
     expect(arrival).toContain('大宮公園小動物園')
     expect(scene(full.scenes.length - 1)).toContain('動物園で生涯を終えました')
     const review = renderToStaticMarkup(
@@ -449,9 +449,9 @@ describe('保護から動物園へ', () => {
         onTitle: noop,
       }),
     )
-    expect(review).toContain(`飼育名「${full.zooName}」（創作）`)
+    expect(review).toContain(`飼育名「${full.zooName}」`)
     expect(review).toContain('5歳の冬に入園')
     expect(review).toMatch(/園で(?:<!-- -->)?4(?:<!-- -->)?季節/)
-    expect(review).toContain('来園者の人気者になりました（創作）')
+    expect(review).toContain('来園者の人気者になりました。')
   })
 })

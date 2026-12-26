@@ -1,5 +1,6 @@
 import { GameButton, TitleButton } from '../components/GameButton'
 import { PixelArt } from '../components/PixelArt'
+import { SiteInformation } from '../components/SiteInformation'
 import { StatusGauge } from '../components/StatusGauge'
 import type { BirthProfile } from '../gameSession'
 
@@ -38,13 +39,15 @@ export function BirthScreen({ birth, onContinue, onTitle }: BirthScreenProps) {
         ))}
       </dl>
 
-      <div className="grid gap-4">
+      <div className="mb-8 grid gap-4">
         <StatusGauge label="栄養状態" value={birth.nutrition} max={birth.maxPoints} />
         <StatusGauge label="健康状態" value={birth.health} max={birth.maxPoints} />
       </div>
-      <p className="note mt-4 mb-8 text-center">数値はゲーム内での状態を表す目安です。</p>
       <GameButton onClick={onContinue}>人生を始める</GameButton>
       <TitleButton onClick={onTitle} />
+      <footer>
+        <SiteInformation />
+      </footer>
     </section>
   )
 }

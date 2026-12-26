@@ -232,7 +232,9 @@ export const milestoneNames: Partial<Record<EventId, string>> = {
   E30: '人為的な死亡',
 }
 export function eventName(id: EventId) {
-  return trialEvents.find((event) => event.id === id)?.name ?? milestoneNames[id] ?? `出来事 ${id}`
+  return (
+    trialEvents.find((event) => event.id === id)?.name ?? milestoneNames[id] ?? 'この季節の出来事'
+  )
 }
 const resultPairs: Partial<Record<EventId, readonly [string, string]>> = {
   E09: ['alternative', 'explore'],

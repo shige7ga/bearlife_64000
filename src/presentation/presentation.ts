@@ -11,7 +11,7 @@ import type {
 import { selectText } from './storySelection'
 import type { StoryText } from '../types/story'
 import { createLifeReview } from './lifeReview'
-import { markRepeated, sceneClaims } from './knowledge'
+import { sceneClaims } from './knowledge'
 
 export type FinishedLife = Extract<LifeRecord, { status: '終了' }>
 export const presentationRules = {
@@ -51,7 +51,6 @@ export interface LifeReading extends Pick<PresentationRecord, 'selections'> {
   versions: typeof presentationRules.versions
   scenes: (Scene & {
     knowledge: ReturnType<typeof sceneClaims>
-    notes: ReturnType<typeof markRepeated>
   })[]
   review: ReturnType<typeof createLifeReview>
   zooName?: string
@@ -117,7 +116,6 @@ export function prepareReading(
     .sort((a, b) => a.rank - b.rank || a.season.t - b.season.t)
     .slice(0, maxScenes)
     .sort((a, b) => a.season.t - b.season.t)
-  const shownClaims = new Set<string>()
   const review = createLifeReview(record, random)
   return {
     versions: presentationRules.versions,
@@ -134,7 +132,6 @@ export function prepareReading(
         entries,
         elapsed: i ? season.t - chosen[i - 1].season.t : 0,
         knowledge,
-        notes: markRepeated(knowledge, shownClaims),
       }
     }),
   }
