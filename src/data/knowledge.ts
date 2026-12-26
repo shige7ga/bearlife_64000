@@ -20,6 +20,8 @@ export const sources: Partial<Record<SourceId, Source>> = {
     authors: ['Kahoko Tochigi ほか'],
     published: '2023',
     url: 'https://doi.org/10.3106/ms2022-0034',
+    researchSummaryUrl:
+      'https://www.tuat.ac.jp/documents/tuat/outline/disclosure/pressrelease/2023/20230822_01.pdf',
     checked: '本文',
     checkedAt: '2026-12-12',
     doi: '10.3106/ms2022-0034',

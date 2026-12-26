@@ -1,5 +1,5 @@
 import { PixelArt } from './PixelArt'
-import type { sceneClaims } from '../presentation/knowledge'
+import { isSourceUrl, type sceneClaims } from '../presentation/knowledge'
 import { knowledgeIcon } from '../presentation/illustration'
 import type { SourceId } from '../types/common'
 import type { Citation, ReportedPeriod, Source } from '../types/evidence'
@@ -42,6 +42,16 @@ function SourceLinks({
             </p>
             {(locator || source.doi) && (
               <p>{[locator, source.doi && `DOI ${source.doi}`].filter(Boolean).join(' · ')}</p>
+            )}
+            {source.researchSummaryUrl && isSourceUrl(source.researchSummaryUrl) && (
+              <a
+                className="inline-block py-0.5 text-forest underline underline-offset-3"
+                href={source.researchSummaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                研究機関の発表（概要）
+              </a>
             )}
           </li>
         )

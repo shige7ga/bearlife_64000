@@ -114,6 +114,7 @@ describe('生態解説と出典', () => {
       '2011-06-03',
       '1.4〜1.76',
       '10.3106/ms2022-0034',
+      '研究機関の発表（概要）',
       'target="_blank"',
       'rel="noopener noreferrer"',
     ])
@@ -137,7 +138,12 @@ describe('生態解説と出典', () => {
     expect(summaries.map(([, summary]) => summary)).toEqual(blocks.map(({ text }) => text))
     blocks.forEach(({ sourceIds }, index) => {
       expect(summaries[index][2].match(/href="[^"]+"/g)).toEqual(
-        sourceIds.map((id) => `href="${knowledgeCatalog.sources[id]?.url}"`),
+        sourceIds.flatMap((id) => {
+          const source = knowledgeCatalog.sources[id]!
+          return [source.url, source.researchSummaryUrl]
+            .filter(Boolean)
+            .map((url) => `href="${url}"`)
+        }),
       )
     })
     expect(

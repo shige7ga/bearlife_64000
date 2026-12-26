@@ -23,6 +23,7 @@ export interface Source {
   readonly published: ReportedDate | '未確認'
   readonly url: string
   readonly doi?: string
+  readonly researchSummaryUrl?: string
   readonly edition?: string
   readonly checked: '本文' | '要旨' | '未確認'
   readonly checkedAt: CalendarDate | '未確認'

@@ -8,6 +8,8 @@ React・TypeScript・Viteを使い、Docker Composeで開発しています。**
 
 共通地域では30種類の出来事があり、年齢や季節、暮らす場所、過去の経験によって描写やセリフが変わります。同じシード・初期条件・設定・版で再現できます。数値は試作用の仮定です。[出来事と文章の仕様](docs/presentation.md#状態と文章の読み方)
 
+**配信先**は [64000分の1　クマ人生シミュレーション](https://bearlife-64000.curiocraft.workers.dev/) です。正式公開に向けた要件照合、検証結果、公開作業は[公開前の確認記録](docs/mvp-release.md)にまとめています。
+
 ## 目的
 
 - クマの生態や生活を楽しみながら学べるゲームを作る。
@@ -29,7 +31,13 @@ React・TypeScript・Viteを使い、Docker Composeで開発しています。**
 
 科学的事実、研究上の推定、ゲーム上の仮定、創作を明確に区別します。未確認の出典や数値を作らず、詳細が決まっていない確率や数値は未確定事項として管理します。
 
-## 技術スタック（未導入の技術を含む）
+## 現在の制約と今後の候補
+
+- 人生の記録は開いているページで保持します。画面を戻ると同じ記録を読めます。再読み込みまたはタイトルに戻ると記録は消えます。途中保存・再開、プレイヤーによるシード入力・共有は今後の候補です。
+- プレイ時間の目標は1〜5分です。実機や初見プレイヤーの読了時間は引き続き確認します。
+- 地域別の生活史、エゾヒグマへの拡張、栄養・健康の調整は今後の候補です。調整前後は同じシード範囲で比較します。[シミュレーション検証](docs/simulation-validation.md)
+
+## 技術スタック
 
 | 用途 | 技術 |
 | --- | --- |
@@ -42,7 +50,7 @@ React・TypeScript・Viteを使い、Docker Composeで開発しています。**
 | CI | GitHub Actions |
 | 配信 | Cloudflare Workers Static Assets、Workers Builds、Wrangler 4.173.1 |
 
-開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。MVPではバックエンド、データベース、認証、生成AI APIを使用しません。Node.jsは24.24.0（24 LTS）を使用します。Tailwind CSS v4は導入済みです。ESLint・Prettierは導入済みです。Vitestも導入済みです。GitHub ActionsのCIワークフローも追加しました（GitHub上の実行は未確認）。Cloudflare向けの設定とドライランを整備しました。ユーザーによるCloudflareへの初回デプロイが完了しました。
+開発環境はWindows、WSL2、Ubuntu、VS Codeを想定しています。ゲームはブラウザ内で動作し、Node.js 24.24.0とnpm 11.21.3を開発・ビルドに使います。
 
 ## ドキュメント
 
@@ -69,6 +77,7 @@ React・TypeScript・Viteを使い、Docker Composeで開発しています。**
 | [docs/regional-research.md](docs/regional-research.md) | 6地方の研究・保護管理、四国の個体群、地域の出来事 |
 | [docs/development.md](docs/development.md) | 開発方針、Git運用、段階的な開発手順、Issue候補 |
 | [docs/deployment.md](docs/deployment.md) | Cloudflareの設定、GitHub接続、初回公開、SNS・検索向けの公開前確認と復旧手順 |
+| [docs/mvp-release.md](docs/mvp-release.md) | MVPの要件達成状況、公開前検証、正式公開と公開後の課題 |
 
 ## 開発開始（WSL2のUbuntu）
 
@@ -147,7 +156,7 @@ CI（継続的インテグレーション）は、変更のたびに品質チェ
 
 GitHubが用意するUbuntu上で、.node-versionのNode.jsとnpm ciを使い、ESLint、Prettier、Vitest、TypeScript、本番ビルドを検証します。Lint・整形確認・テストは個別ステップ、型検査はbuild内でtypecheckを呼んで一度だけ実行します。ローカル用のcheckコマンドは維持しています。
 
-結果は[リポジトリのActions](https://github.com/shige7ga/bearlife_64000/actions)またはPRのChecksから確認できます。GitHub上での初回実行は未確認です。手動実行には、ワークフローがデフォルトブランチmainに存在する必要があります。
+結果は[リポジトリのActions](https://github.com/shige7ga/bearlife_64000/actions)またはPRのChecksから確認できます。公開前点検の起点 `15150a9` は[GitHub Actionsで成功](https://github.com/shige7ga/bearlife_64000/actions/runs/51913614484)しました。手動実行には、ワークフローがデフォルトブランチmainに存在する必要があります。
 
 詳しい設定の意味、失敗時の対応、初回確認と任意のブランチ保護設定は[開発方針](docs/development.md)を参照してください。ローカルでは引き続きDocker内のcheckとbuildを実行し、CIではNode.js上で直接同じツールを使います。デプロイは行いません。
 
@@ -167,6 +176,4 @@ deploy:dry-runは既存のdist/を検証するため、先にbuildが必要で�
 
 DockerではNode.js 24.24.0 / npm 11.21.3を使用します。Cloudflareには.node-versionとpackageManager: npm@11.21.3を読み込ませ、標準環境のnpmとの差を避けます。詳細と管理画面に入力する値は[公開手順](docs/deployment.md)を参照してください。
 
-初回公開はユーザーから完了の報告を受けています。公開URL、mainの更新後の自動デプロイ、ロールバックの実行結果は未確認です。
-
-正式公開に向け、共有画像・ファビコン・検索用メタデータと、タイトル画面の「このゲームについて・利用案内」を整備しました。公開前に、確認した本番URLをCloudflareのビルド変数 `PUBLIC_SITE_URL` に設定してください。[公開前の確認手順](docs/deployment.md#sns共有と検索設定)
+本番URLはビルドの既定値に設定しています。配信先を変更する場合は、Cloudflareのビルド変数 `PUBLIC_SITE_URL` で上書きできます。正式公開時は公開候補の反映とSNSカードを確認してください。[公開前の確認手順](docs/deployment.md#sns共有と検索設定)
