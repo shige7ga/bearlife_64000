@@ -20,7 +20,7 @@ export const presentationRules = {
     stories: 'life-text-v4',
     sceneSelection: 'season-scenes-v2',
     findings: 'notes-v5',
-    sources: 'sources-v4',
+    sources: 'sources-v5',
     cases: 'cases-v2',
   },
 }

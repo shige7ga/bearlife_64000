@@ -10,7 +10,7 @@ Issue #12でWorkers Static Assets向けの設定、Wrangler、公開しないド
 | Node.js・npmの指定、ロックファイル | リポジトリに実装済み |
 | GitHub Actionsの品質チェック | 既存ワークフローを維持 |
 | Cloudflareの無料プラン、GitHub Appの認可 | ユーザーが管理画面で確認・設定 |
-| 初回公開 | ユーザーによる実施完了 |
+| 初回公開 | ユーザーによる実施完了。[現在の配信先](https://bearlife-64000.curiocraft.workers.dev/) |
 | Workers Buildsの接続設定とmain更新時の自動デプロイ | 管理画面の設定値と実行ログは未確認 |
 | 独自ドメイン、Workerスクリプト、DB | 今回追加しない |
 
@@ -105,7 +105,7 @@ docker compose exec -e WRANGLER_SEND_METRICS=false web npm run deploy:dry-run
 | Build command | node --version && npm --version && npm ci && npm run build |
 | Deploy command | npm run deploy |
 | Build variable | SKIP_DEPENDENCY_INSTALL = 1 |
-| Build variable | PUBLIC_SITE_URL = 管理画面に表示された本番サイトのHTTPSルートURL（公開前に設定） |
+| Build variable | PUBLIC_SITE_URL は本番URLを変更する場合の上書き用。現在の配信先はVite設定の既定値 |
 | NODE_VERSION | 追加しない。.node-versionを参照させ、既存の上書き指定があれば整合性を確認 |
 | Enable Preview Builds | 無効。今回はmainへの本番公開のみ |
 | Preview command | 無効時は実行されないため変更不要 |
@@ -142,21 +142,19 @@ URLは通常bearlife-64000.<アカウント用サブドメイン>.workers.devと
 
 ## SNS共有と検索設定
 
-- `index.html` に正式タイトル、説明、Open Graph、Xの大型画像カード指定と、JavaScript無効時の案内を置く。Viteは `PUBLIC_SITE_URL` が設定されたビルドで、canonical、`og:url`、`og:image`、`twitter:image` を初期HTMLへ出力する。本番のHTTPSルートURLが未設定の場合、これらのURLは出力しない。Xはタイトルと説明にOpen Graphの値を使用できる。[Open Graphの仕様](https://ogp.me/)
+- `index.html` に正式タイトル、説明、Open Graph、Xの大型画像カード指定と、JavaScript無効時の案内を置く。Viteは既定の[本番URL](https://bearlife-64000.curiocraft.workers.dev/)から canonical、`og:url`、`og:image`、`twitter:image` をビルド時に初期HTMLへ出力する。別の本番ドメインに移行するときは `PUBLIC_SITE_URL` を上書きできる。[Open Graphの仕様](https://ogp.me/)
 - `public/` の共有画像 `ogp.png`（1200×630）、`favicon.svg`、`apple-touch-icon.png`（180×180）、`robots.txt` はビルド時に `dist/` の直下にコピーされる。共有画像には既存の森のドット絵を使用している。各画面は同じURLで切り替わるため、公開対象ページはルート1件とし、sitemap.xmlは追加していない。
 - 本番の検索クロールは `robots.txt` で許可する。Preview BuildsとVersion URLsは無効にする。将来Workers Buildsで別ブランチをプレビューする場合、`WORKERS_CI_BRANCH` が `main` 以外のビルドの初期HTMLに `noindex` が入る。共有用URLには引き続き本番URLを使う。Cloudflareのブランチプレビューを使う場合は `workers.dev` のレスポンスにも `X-Robots-Tag: noindex` が付く。独自ドメインでのプレビューにはCloudflare Accessを使う。[バージョンURLの設定](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)・[プレビューの検索設定](https://developers.cloudflare.com/workers/previews/)
 
 ### 正式公開前後の確認
 
-1. Workers & Pagesで `bearlife-64000` の **Settings > Domains & Routes** を開き、本番のURLでゲームが表示されることを確かめる。**Settings > Build > Build variables and secrets** の `PUBLIC_SITE_URL` に、そのHTTPSルートURLを設定する。プレビューURLやローカルURLは入力しない。変数の変更は次回のビルドから反映される。[Cloudflareのビルド変数](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#build-variables-and-secrets)
-2. 公開前のローカル確認では、確認済みのURLをシェル変数 `PUBLIC_SITE_URL` にセットして `docker compose exec -e PUBLIC_SITE_URL web npm run build` を実行する。`dist/index.html` の canonical・`og:url` が本番ルートを、画像のメタタグが本番の `/ogp.png` を指すことを確かめる。
-3. Issue #35で公開したら、本番URLと `/ogp.png`、`/favicon.svg`、`/apple-touch-icon.png`、`/robots.txt` がそれぞれHTTP 200を返し、画像やテキストが直接取得できることを確認する。本番のページソースやレスポンスヘッダーに `noindex` がなく、プレビューは無効か、使う場合は `noindex` または認証で保護されていることを確認する。必要に応じてGoogle Search ConsoleのURL検査で公開ページを調べる。[Googleのインデックス制御](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
+1. Workers & Pagesで `bearlife-64000` の **Settings > Domains & Routes** を開き、本番URLを確認する。**Settings > Build > Build variables and secrets** の `PUBLIC_SITE_URL` を指定する場合は、本番のHTTPSルートURLを使う。変数の変更は次回のビルドから反映される。[Cloudflareのビルド変数](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#build-variables-and-secrets)
+2. ローカルで `docker compose exec web npm run build` を実行し、`dist/index.html` の canonical・`og:url` が本番ルートを、画像のメタタグが本番の `/ogp.png` を指すことを確かめる。上書きを検証するときは、シェル変数を設定して `docker compose exec -e PUBLIC_SITE_URL web npm run build` を実行する。
+3. 正式公開するコミットのCI成功と、Cloudflareのビルド・有効なデプロイを確認する。本番URLと `/ogp.png`、`/favicon.svg`、`/apple-touch-icon.png`、`/robots.txt` がHTTP 200を返し、ページソースのcanonicalと共有画像が本番URLを指すことを確認する。本番に `noindex` が付かず、公開中のプレビューは `noindex` または認証で保護されることも確認する。[Googleのインデックス制御](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
 4. 本番URLを [Metaのシェアデバッガー](https://developers.facebook.com/tools/debug/) に入力し、タイトル・説明・画像が出ることを確認する。Xでも共有したときに大きなカードで表示されるかを確認する。旧画像が出る場合はMetaの再取得を使い、各SNSのキャッシュが更新されてから再確認する。
 5. Cloudflare管理画面でWeb Analytics、Workersのログ設定や配信時のCookieに関係する機能の有無を確認する。ブラウザの開発者ツールで公開ページの通信先と `Set-Cookie` も確認し、設定に応じてタイトル画面の案内を更新する。現行のゲームコードに解析・Cookie・人生記録の永続保存はない。管理画面の設定、ホスティングログの内容・保存期間、素材の二次利用条件は公開前に開発者が確認する。[Cloudflareのプライバシーポリシー](https://www.cloudflare.com/ja-jp/privacypolicy/)
 
-Issue #34では既存の初回公開をユーザー報告で確認している。本番URLと公開環境の管理設定は未確認のため、新しい素材の本番での取得、検索インデックスとSNSの表示は正式公開後に確認する。
-
-ローカルでは、URLの未設定・設定済みのmain・非mainの3通りのビルドで初期HTMLを比較し、非mainだけに `noindex` が入ることを確認した。HTTPのURLはビルドエラーになることも確認した。Windows版Chromeの320×568、390×844、1440×900で、利用案内の開閉と誕生から人生画面への進行を確認した。JavaScript無効時の案内と、静的ファイル4件のHTTP 200も確認済み。Dockerで品質チェック（566件のテスト）、本番ビルド、Wranglerのドライランに成功した。スマートフォン実機とiOSホーム画面へのアイコン追加は未確認。
+Issue #35で既存の本番URLと素材を取得し、配信中のHTMLでcanonicalと共有画像の絶対URLが欠けていることを確認した。公開候補では既定の本番URLから生成する。最新の点検結果と公開時の確認事項は[公開前の確認記録](mvp-release.md)を参照。
 
 ## 結果とログの確認
 
@@ -214,4 +212,4 @@ Workerスクリプトがない構成なので、アプリのconsole.logはブラ
 
 ## 未確認事項
 
-GitHub Appの認可内容、Cloudflare上のNode.js・npmの選択、Build API token、公開URL、main更新からの自動デプロイ、ロールバック、無料枠の使用量は未確認。必要に応じてユーザーが管理画面とログで確認する。
+GitHub Appの認可内容、Cloudflare上のNode.js・npmの選択、Build API token、main更新からの自動デプロイ、ロールバック、無料枠の使用量は管理画面での確認が必要。

@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import type { HtmlTagDescriptor, Plugin } from 'vite'
 
+const defaultPublicSiteUrl = 'https://bearlife-64000.curiocraft.workers.dev/'
+
 function publicMetadata(): Plugin {
   return {
     name: 'public-metadata',
@@ -14,8 +16,7 @@ function publicMetadata(): Plugin {
         tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } })
       }
 
-      const siteUrl = process.env.PUBLIC_SITE_URL?.trim()
-      if (!siteUrl) return tags
+      const siteUrl = process.env.PUBLIC_SITE_URL?.trim() || defaultPublicSiteUrl
 
       const url = URL.parse(siteUrl)
       if (

@@ -20,6 +20,8 @@
 
 **Kahoko Tochigi ほか（2023）“Demographic Parameters of Asian Black Bears in Central Japan”**。原著本文、図3–6・表1・付録1。越後・三国個体群。群馬・栃木・長野で2005–2019年に回収した野生メスの歯132頭分と、群馬で2009–2019年に回収した子宮88頭分を用途別に解析。足尾・日光山地の死亡解析は別標本で、2003–2021年の学術捕獲メス43頭（1–21歳）。子の解析には2003–2019年の母子観察を使用。歯の年輪幅で育児歴、胎盤痕で産子数、標識個体の再確認・死亡記録で死因別死亡率を推定した。対象・区間別の数値は[生態資料](ecology-research.md#繁殖の指標を読む)に記載。捕殺標本に偏りがあり、死亡解析の調査地は主に人の生活圏から離れた山地。[原著 DOI](https://doi.org/10.3106/ms2022-0034)・[研究チームによる日本語解説と表1](https://www.nodai.ac.jp/news/article/30031/)
 
+Issue #35の到達確認では、DOIの転送先から自動取得で論文内容を確認できなかった。ゲーム内には原著へのリンクに加え、[東京農工大学の研究発表（PDF）](https://www.tuat.ac.jp/documents/tuat/outline/disclosure/pressrelease/2023/20230822_01.pdf)を掲載する。本文の該当箇所と推定値の適用範囲は上記の原著に基づく。
+
 ## S03
 
 **Kaede Takayama ほか（2023）“Timing and distance of natal dispersal in Asian black bears”**。原著本文、Methods・図2A・付録IV。2003–2018年、群馬・栃木の野生550頭（オス378・メス172）。遺伝的親子判定と捕獲位置から出生地分散を推定。親子判定の信頼水準80%で母を特定した3歳以上の子40頭（オス26・メス14）を距離解析に使用。95%基準では16頭。地点間の距離は移動経路の全長を示さない。[本文](https://pmc.ncbi.nlm.nih.gov/articles/PMC10075337/)・[DOI](https://doi.org/10.1093/jmammal/gyac118)
